@@ -2,18 +2,29 @@ package com.yiaobang.kuri.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Clean sky-blue Material 3 palette.
-val SkyBlue = Color(0xFF1A73E8)
-val SkyBlueLight = Color(0xFF8AB4F8)
-val SkyBlueContainer = Color(0xFFD3E3FD)
-val SkyBlueContainerDark = Color(0xFF004A77)
-val SkyOnContainer = Color(0xFF041E49)
-val SkyOnContainerDark = Color(0xFFC2E7FF)
-val SkyBackgroundLight = Color(0xFFF7F9FC)
-val SkyBackgroundDark = Color(0xFF101418)
-val SkySurfaceLowest = Color(0xFFFFFFFF)
-val SkyOutlineVariant = Color(0xFFDCE2EC)
-val SkyOutlineVariantDark = Color(0xFF37414E)
-val SkySurfaceLowestDark = Color(0xFF171D24)
-val SkyOnSurfaceLight = Color(0xFF1B2430)
-val SkyOnSurfaceDark = Color(0xFFE3EDF9)
+// Ice-blue brand palette. No dynamic color: the brand tone must never be
+// polluted by wallpaper-derived Material You colors.
+
+// Light: ice-blue white surfaces.
+val IceBackgroundLight = Color(0xFFF2F6FB)
+val IceSurfaceLight = Color(0xFFFFFFFF)
+val IceSurfaceVariantLight = Color(0xFFE7EEF7)
+val IceOutlineLight = Color(0xFFDCE6F2)
+val IcePrimaryLight = Color(0xFF1E6FD9)
+val IceOnPrimaryLight = Color(0xFFFFFFFF)
+val IceSecondaryContainerLight = Color(0xFFE3EFFD)
+val IceOnSecondaryContainerLight = Color(0xFF12458A)
+val IceOnSurfaceLight = Color(0xFF16212E)
+val IceOnSurfaceVariantLight = Color(0xFF56677C)
+
+// Dark: deep-sea blue night surfaces.
+val IceBackgroundDark = Color(0xFF0D1218)
+val IceSurfaceDark = Color(0xFF161E27)
+val IceSurfaceVariantDark = Color(0xFF1F2A37)
+val IceOutlineDark = Color(0xFF24303E)
+val IcePrimaryDark = Color(0xFF58A6FF)
+val IceOnPrimaryDark = Color(0xFF072448)
+val IceSecondaryContainerDark = Color(0xFF1B3554)
+val IceOnSecondaryContainerDark = Color(0xFFCBE2FF)
+val IceOnSurfaceDark = Color(0xFFDDE7F2)
+val IceOnSurfaceVariantDark = Color(0xFF9DB0C4)

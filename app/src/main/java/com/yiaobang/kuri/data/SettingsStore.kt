@@ -59,6 +59,9 @@ class SettingsStore(context: Context) {
         forwardAll = prefs.getBoolean(KEY_FORWARD_ALL, false),
         notificationFallback = prefs.getBoolean(KEY_NOTIFICATION_FALLBACK, false),
         lowBatteryAlert = prefs.getBoolean(KEY_LOW_BATTERY, true),
+        lowBatteryPercent = clampPercent(
+            prefs.getInt(KEY_LOW_BATTERY_PERCENT, Settings.DEFAULT_LOW_BATTERY_PERCENT)
+        ),
     )
 
     fun save(settings: Settings) {
@@ -72,8 +75,14 @@ class SettingsStore(context: Context) {
             putBoolean(KEY_FORWARD_ALL, settings.forwardAll)
             putBoolean(KEY_NOTIFICATION_FALLBACK, settings.notificationFallback)
             putBoolean(KEY_LOW_BATTERY, settings.lowBatteryAlert)
+            putInt(KEY_LOW_BATTERY_PERCENT, clampPercent(settings.lowBatteryPercent))
         }
     }
+
+    /** Slider steps in 5%; guard against out-of-range values from older builds. */
+    private fun clampPercent(value: Int): Int = value
+        .coerceAtLeast(Settings.MIN_LOW_BATTERY_PERCENT)
+        .coerceAtMost(Settings.MAX_LOW_BATTERY_PERCENT)
 
     fun lastBatteryAlertAt(): Long = prefs.getLong(KEY_LAST_BATTERY_ALERT, 0L)
 
@@ -131,6 +140,7 @@ class SettingsStore(context: Context) {
         const val KEY_FORWARD_ALL = "forward_all"
         const val KEY_NOTIFICATION_FALLBACK = "notification_fallback"
         const val KEY_LOW_BATTERY = "low_battery_alert"
+        const val KEY_LOW_BATTERY_PERCENT = "low_battery_percent"
         const val KEY_LAST_BATTERY_ALERT = "last_battery_alert_at"
     }
 }

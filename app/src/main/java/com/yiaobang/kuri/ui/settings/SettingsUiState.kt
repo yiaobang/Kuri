@@ -2,6 +2,7 @@ package com.yiaobang.kuri.ui.settings
 
 import com.yiaobang.kuri.data.Keyword
 import com.yiaobang.kuri.data.MailProvider
+import com.yiaobang.kuri.data.ThemeMode
 
 data class SettingsUiState(
     val enabled: Boolean = false,
@@ -13,6 +14,8 @@ data class SettingsUiState(
     val forwardAll: Boolean = false,
     val notificationFallback: Boolean = false,
     val lowBatteryAlert: Boolean = true,
+    val lowBatteryPercent: Int = 15,
+    val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val languageTag: String = "",
     val passwordVisible: Boolean = false,
     val isTesting: Boolean = false,

@@ -10,6 +10,7 @@ import com.yiaobang.kuri.data.Keyword
 import com.yiaobang.kuri.data.MailProvider
 import com.yiaobang.kuri.data.Settings
 import com.yiaobang.kuri.data.SettingsStore
+import com.yiaobang.kuri.data.ThemeMode
 import com.yiaobang.kuri.mail.SmtpSender
 import com.yiaobang.kuri.util.LocaleManager
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +50,8 @@ class SettingsViewModel(
                 forwardAll = saved.forwardAll,
                 notificationFallback = saved.notificationFallback,
                 lowBatteryAlert = saved.lowBatteryAlert,
+                lowBatteryPercent = saved.lowBatteryPercent,
+                themeMode = AppContainer.appearanceStore.current(),
                 languageTag = LocaleManager.currentTag(),
                 configComplete = saved.isConfigComplete,
             )
@@ -70,6 +73,17 @@ class SettingsViewModel(
     fun onNotificationFallbackChange(value: Boolean) = persist { copy(notificationFallback = value) }
 
     fun onLowBatteryChange(value: Boolean) = persist { copy(lowBatteryAlert = value) }
+
+    fun onLowBatteryPercentChange(value: Int) =
+        _uiState.update { it.copy(lowBatteryPercent = value) }
+
+    fun onLowBatteryPercentChangeFinished() =
+        persist { copy(lowBatteryPercent = lowBatteryPercent) }
+
+    fun onThemeModeChange(mode: ThemeMode) {
+        AppContainer.appearanceStore.set(mode)
+        _uiState.update { it.copy(themeMode = mode) }
+    }
 
     fun onPasswordVisibilityChange() = _uiState.update { it.copy(passwordVisible = !it.passwordVisible) }
 

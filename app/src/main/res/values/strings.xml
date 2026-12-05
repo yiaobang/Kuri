@@ -62,14 +62,20 @@
     <string name="fallback_switch">Notification listener fallback</string>
     <string name="fallback_subtitle">Catch RCS or rich messages from system SMS apps; duplicates are suppressed</string>
     <string name="battery_title">Low battery alert</string>
-    <string name="battery_switch">Email me below 15% battery</string>
+    <string name="battery_switch">Email me below %1$d%% battery</string>
     <string name="battery_subtitle">At most one alert every 12 hours on the spare phone</string>
+    <string name="battery_percent_value">%1$d%%</string>
 
     <string name="language_title">Language</string>
     <string name="language_follow_system">Follow system</string>
     <string name="language_zh">简体中文</string>
     <string name="language_ja">日本語</string>
     <string name="language_en">English</string>
+
+    <string name="theme_title">Appearance</string>
+    <string name="theme_follow_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
 
     <string name="logs_title">Forwarding logs</string>
     <string name="logs_empty">No forwarded messages yet</string>
@@ -98,7 +104,7 @@
     <string name="test_mail_subject">Kuri test email</string>
     <string name="test_mail_body">This is a test email from Kuri. Your SMTP configuration works correctly.</string>
     <string name="low_battery_mail_subject">Kuri low battery alert</string>
-    <string name="low_battery_mail_body">The spare phone battery is below 15%. Please charge it to keep verification-code forwarding running.</string>
+    <string name="low_battery_mail_body">The spare phone battery is at %1$d%%, below the configured %2$d%% alert threshold. Please charge it to keep verification-code forwarding running.</string>
     <string name="error_incomplete_config">Sender, 16-character App Password and at least one recipient are required</string>
 
     <string name="cd_visibility">Toggle password visibility</string>

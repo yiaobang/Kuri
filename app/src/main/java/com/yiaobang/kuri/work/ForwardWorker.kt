@@ -1,6 +1,7 @@
 package com.yiaobang.kuri.work
 
 import android.content.Context
+import android.os.BatteryManager
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.yiaobang.kuri.AppContainer
@@ -22,7 +23,12 @@ class ForwardWorker(
 
         try {
             when (kind) {
-                WorkScheduler.KIND_BATTERY -> AppContainer.smtpSender.sendLowBattery(settings)
+                WorkScheduler.KIND_BATTERY -> {
+                    val battery =
+                        applicationContext.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+                    val level = battery?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: 100
+                    AppContainer.smtpSender.sendLowBattery(settings, level)
+                }
                 else -> {
                     val log = AppContainer.logStore.find(logId)
                         ?: return@withContext Result.failure()

@@ -23,7 +23,12 @@ class BatteryLowReceiver : BroadcastReceiver() {
 
                 val battery = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
                 val level = battery?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: 100
-                if (level > LOW_BATTERY_PERCENT) return@launch
+                // Charging devices never drop a low-battery alarm; skip to be safe.
+                val status = battery?.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS)
+                    ?: BatteryManager.BATTERY_STATUS_UNKNOWN
+                val charging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
+                    status == BatteryManager.BATTERY_STATUS_FULL
+                if (charging || level > settings.lowBatteryPercent) return@launch
 
                 val now = System.currentTimeMillis()
                 if (now - AppContainer.settingsStore.lastBatteryAlertAt() < COOLDOWN_MS) return@launch
@@ -37,7 +42,6 @@ class BatteryLowReceiver : BroadcastReceiver() {
     }
 
     private companion object {
-        const val LOW_BATTERY_PERCENT = 15
         const val COOLDOWN_MS = 12L * 60 * 60 * 1000
     }
 }

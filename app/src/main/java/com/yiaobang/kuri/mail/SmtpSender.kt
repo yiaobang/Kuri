@@ -40,10 +40,14 @@ class SmtpSender(private val context: Context) {
         )
     }
 
-    fun sendLowBattery(settings: Settings) {
+    fun sendLowBattery(settings: Settings, actualLevel: Int) {
         send(
             subject = context.getString(R.string.low_battery_mail_subject),
-            body = context.getString(R.string.low_battery_mail_body),
+            body = context.getString(
+                R.string.low_battery_mail_body,
+                actualLevel,
+                settings.lowBatteryPercent,
+            ),
             settings = settings,
         )
     }

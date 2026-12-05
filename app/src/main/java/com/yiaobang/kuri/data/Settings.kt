@@ -25,11 +25,17 @@ data class Settings(
     val forwardAll: Boolean = false,
     val notificationFallback: Boolean = false,
     val lowBatteryAlert: Boolean = true,
+    val lowBatteryPercent: Int = DEFAULT_LOW_BATTERY_PERCENT,
 ) {
     val isConfigComplete: Boolean
         get() = senderEmail.isNotBlank() && appPassword.length >= 16 && recipients.isNotEmpty()
 
     companion object {
+        /** Alert threshold bounds; the UI slider steps in 5% increments. */
+        const val MIN_LOW_BATTERY_PERCENT = 10
+        const val MAX_LOW_BATTERY_PERCENT = 50
+        const val DEFAULT_LOW_BATTERY_PERCENT = 15
+
         /** Fixed tri-language defaults; never translated or replaced by UI locale. */
         val DEFAULT_KEYWORDS: List<Keyword> = listOf(
             Keyword("default_zh_1", "验证码"),

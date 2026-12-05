@@ -1,6 +1,7 @@
 package com.yiaobang.kuri
 
 import android.content.Context
+import com.yiaobang.kuri.data.AppearanceStore
 import com.yiaobang.kuri.data.DedupStore
 import com.yiaobang.kuri.data.LogStore
 import com.yiaobang.kuri.data.SettingsStore
@@ -20,6 +21,9 @@ object AppContainer {
 
     lateinit var settingsStore: SettingsStore
         private set
+
+    /** Created eagerly in Application.onCreate; assignable there before first frame. */
+    lateinit var appearanceStore: AppearanceStore
     lateinit var logStore: LogStore
         private set
     lateinit var dedupStore: DedupStore

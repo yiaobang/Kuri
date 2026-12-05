@@ -1,5 +1,10 @@
 package com.yiaobang.kuri.ui.settings
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -23,6 +28,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -48,6 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yiaobang.kuri.R
 import com.yiaobang.kuri.data.MailProvider
 import com.yiaobang.kuri.data.Settings
+import com.yiaobang.kuri.data.ThemeMode
 import com.yiaobang.kuri.ui.components.KeywordSection
 import com.yiaobang.kuri.ui.components.KuriCard
 import com.yiaobang.kuri.ui.theme.KuriTheme
@@ -75,6 +82,9 @@ fun SettingsRoute(
         onAddKeyword = viewModel::onAddKeyword,
         onNotificationFallbackChange = viewModel::onNotificationFallbackChange,
         onLowBatteryChange = viewModel::onLowBatteryChange,
+        onLowBatteryPercentChange = viewModel::onLowBatteryPercentChange,
+        onLowBatteryPercentChangeFinished = viewModel::onLowBatteryPercentChangeFinished,
+        onThemeModeChange = viewModel::onThemeModeChange,
         onLanguageChange = viewModel::onLanguageChange,
         onPasswordVisibilityChange = viewModel::onPasswordVisibilityChange,
         onUseSenderAsRecipient = viewModel::onUseSenderAsRecipient,
@@ -98,6 +108,9 @@ fun SettingsScreen(
     onAddKeyword: (String) -> Unit = {},
     onNotificationFallbackChange: (Boolean) -> Unit = {},
     onLowBatteryChange: (Boolean) -> Unit = {},
+    onLowBatteryPercentChange: (Int) -> Unit = {},
+    onLowBatteryPercentChangeFinished: () -> Unit = {},
+    onThemeModeChange: (ThemeMode) -> Unit = {},
     onLanguageChange: (String) -> Unit = {},
     onPasswordVisibilityChange: () -> Unit = {},
     onUseSenderAsRecipient: () -> Unit = {},
@@ -138,12 +151,18 @@ fun SettingsScreen(
             SafeguardsCard(
                 notificationFallback = uiState.notificationFallback,
                 lowBatteryAlert = uiState.lowBatteryAlert,
+                lowBatteryPercent = uiState.lowBatteryPercent,
                 onNotificationFallbackChange = onNotificationFallbackChange,
                 onLowBatteryChange = onLowBatteryChange,
+                onLowBatteryPercentChange = onLowBatteryPercentChange,
+                onLowBatteryPercentChangeFinished = onLowBatteryPercentChangeFinished,
             )
 
             Spacer(Modifier.height(16.dp))
             LanguageCard(languageTag = uiState.languageTag, onLanguageChange = onLanguageChange)
+
+            Spacer(Modifier.height(16.dp))
+            ThemeCard(themeMode = uiState.themeMode, onThemeModeChange = onThemeModeChange)
             Spacer(Modifier.height(16.dp))
         }
     }
@@ -272,9 +291,12 @@ private fun SmtpCard(
 private fun SafeguardsCard(
     notificationFallback: Boolean,
     lowBatteryAlert: Boolean,
+    lowBatteryPercent: Int,
     modifier: Modifier = Modifier,
     onNotificationFallbackChange: (Boolean) -> Unit,
     onLowBatteryChange: (Boolean) -> Unit,
+    onLowBatteryPercentChange: (Int) -> Unit,
+    onLowBatteryPercentChangeFinished: () -> Unit,
 ) {
     KuriCard(modifier = modifier) {
         Text(stringResource(R.string.fallback_title), style = MaterialTheme.typography.titleMedium)
@@ -291,10 +313,92 @@ private fun SafeguardsCard(
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.battery_switch), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    stringResource(R.string.battery_switch, lowBatteryPercent),
+                    style = MaterialTheme.typography.titleSmall,
+                )
                 Text(stringResource(R.string.battery_subtitle), style = MaterialTheme.typography.bodySmall)
             }
             Switch(checked = lowBatteryAlert, onCheckedChange = onLowBatteryChange)
+        }
+        // Smoothly reveal the threshold slider only while the alert is enabled.
+        AnimatedVisibility(
+            visible = lowBatteryAlert,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Slider(
+                    value = lowBatteryPercent.toFloat(),
+                    onValueChange = { onLowBatteryPercentChange(percentageFromSlider(it)) },
+                    onValueChangeFinished = onLowBatteryPercentChangeFinished,
+                    valueRange = Settings.MIN_LOW_BATTERY_PERCENT.toFloat()..
+                        Settings.MAX_LOW_BATTERY_PERCENT.toFloat(),
+                    steps = SLIDER_STEP_COUNT,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = stringResource(R.string.battery_percent_value, lowBatteryPercent),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 12.dp),
+                )
+            }
+        }
+    }
+}
+
+/** 10..50 in 5% increments: 7 intermediate ticks between the two endpoints. */
+private const val SLIDER_STEP_COUNT = 7
+
+/** Snap the raw slider value to the nearest 5% tick inside the allowed range. */
+private fun percentageFromSlider(value: Float): Int =
+    ((Math.round(value / 5f) * 5))
+        .coerceAtLeast(Settings.MIN_LOW_BATTERY_PERCENT)
+        .coerceAtMost(Settings.MAX_LOW_BATTERY_PERCENT)
+
+@Suppress("DEPRECATION")
+@Composable
+private fun ThemeCard(
+    themeMode: ThemeMode,
+    modifier: Modifier = Modifier,
+    onThemeModeChange: (ThemeMode) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    val options = listOf(
+        stringResource(R.string.theme_follow_system) to ThemeMode.SYSTEM,
+        stringResource(R.string.theme_light) to ThemeMode.LIGHT,
+        stringResource(R.string.theme_dark) to ThemeMode.DARK,
+    )
+    val selectedLabel = options.firstOrNull { it.second == themeMode }?.first
+        ?: options.first().first
+
+    KuriCard(modifier = modifier) {
+        Text(stringResource(R.string.theme_title), style = MaterialTheme.typography.titleMedium)
+        Spacer(Modifier.height(8.dp))
+        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+            OutlinedTextField(
+                value = selectedLabel,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.theme_title)) },
+                singleLine = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                modifier = Modifier
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .fillMaxWidth(),
+            )
+            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                options.forEach { (label, mode) ->
+                    DropdownMenuItem(
+                        text = { Text(label) },
+                        onClick = {
+                            onThemeModeChange(mode)
+                            expanded = false
+                        },
+                    )
+                }
+            }
         }
     }
 }
