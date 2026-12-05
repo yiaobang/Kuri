@@ -1,0 +1,48 @@
+package com.yiaobang.kuri.work
+
+import android.content.Context
+import androidx.work.CoroutineWorker
+import androidx.work.WorkerParameters
+import com.yiaobang.kuri.AppContainer
+import com.yiaobang.kuri.data.ForwardStatus
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** Performs the real SMTP call off the main thread; failures are retried with backoff. */
+class ForwardWorker(
+    context: Context,
+    params: WorkerParameters,
+) : CoroutineWorker(context, params) {
+
+    override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
+        AppContainer.init(applicationContext)
+        val kind = inputData.getString(WorkScheduler.KEY_KIND) ?: WorkScheduler.KIND_FORWARD
+        val logId = inputData.getString(WorkScheduler.KEY_LOG_ID).orEmpty()
+        val settings = AppContainer.settingsStore.load()
+
+        try {
+            when (kind) {
+                WorkScheduler.KIND_BATTERY -> AppContainer.smtpSender.sendLowBattery(settings)
+                else -> {
+                    val log = AppContainer.logStore.find(logId)
+                        ?: return@withContext Result.failure()
+                    AppContainer.smtpSender.sendForward(log, settings)
+                }
+            }
+            if (logId.isNotBlank()) {
+                AppContainer.logStore.update(logId, ForwardStatus.SENT, null)
+            }
+            Result.success()
+        } catch (e: Exception) {
+            val message = e.message?.take(300) ?: e.javaClass.simpleName
+            if (logId.isNotBlank()) {
+                AppContainer.logStore.update(logId, ForwardStatus.FAILED, message)
+            }
+            if (runAttemptCount >= MAX_ATTEMPTS) Result.failure() else Result.retry()
+        }
+    }
+
+    private companion object {
+        const val MAX_ATTEMPTS = 12
+    }
+}
