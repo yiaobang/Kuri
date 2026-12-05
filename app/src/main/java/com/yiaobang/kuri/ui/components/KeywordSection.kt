@@ -6,15 +6,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -52,12 +49,8 @@ fun KeywordSection(
         }
     }
 
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.keyword_title), style = MaterialTheme.typography.titleMedium)
+    KuriCard(modifier = modifier) {
+        Text(stringResource(R.string.keyword_title), style = MaterialTheme.typography.titleMedium)
             Spacer(Modifier.height(8.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
@@ -114,10 +107,9 @@ fun KeywordSection(
                 Button(onClick = addKeyword) { Text(stringResource(R.string.keyword_add)) }
             }
             Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.keyword_hint),
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
+        Text(
+            text = stringResource(R.string.keyword_hint),
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }

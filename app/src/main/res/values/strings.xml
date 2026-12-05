@@ -2,32 +2,42 @@
     <string name="app_name">Kuri</string>
     <string name="subtitle">SMS to Gmail · Automatic Forwarding</string>
 
+    <string name="nav_home">Home</string>
     <string name="nav_settings">Settings</string>
-    <string name="nav_logs">Logs</string>
 
-    <string name="master_switch">Enable automatic SMS forwarding</string>
-    <string name="master_switch_subtitle">Pause or resume all forwarding and delivery jobs</string>
+    <string name="home_status_running">Forwarding service is running</string>
+    <string name="home_status_paused">Forwarding is paused</string>
+    <string name="home_channel_label">Sending via</string>
+    <string name="home_total">Total forwarded</string>
+    <string name="home_today">Today</string>
+    <string name="home_recent">Recent forwards</string>
+    <string name="home_env_ready">All checks passed · Kuri is ready</string>
+    <string name="home_empty_title">No forwards yet</string>
+    <string name="home_empty_subtitle">Messages matching your rules will appear here</string>
 
-    <string name="status_title">Status check</string>
+    <string name="provider_gmail">Gmail</string>
+    <string name="provider_qq">QQ Mail</string>
+    <string name="provider_163">163 Mail</string>
+
+    <string name="status_title">Environment check</string>
     <string name="status_sms_permission">SMS receive &amp; read permission</string>
     <string name="status_phone_permission">Phone state permission (SIM / eSIM)</string>
-    <string name="status_battery">Battery optimization exempted</string>
+    <string name="status_battery">Battery optimization whitelist</string>
     <string name="status_notification_access">Notification access</string>
-    <string name="status_config">Sender, password, recipient and keywords configured</string>
+    <string name="status_config">Email configuration</string>
     <string name="status_ok">OK</string>
     <string name="status_missing">Not ready</string>
     <string name="status_grant">Grant</string>
     <string name="status_open_settings">Open settings</string>
-    <string name="status_battery_hint">Keep Kuri running in the background on the spare phone</string>
 
-    <string name="config_title">Gmail SMTP configuration</string>
-    <string name="config_sender_label">Sender Gmail address</string>
-    <string name="config_sender_placeholder">name@gmail.com</string>
+    <string name="config_title">SMTP configuration</string>
+    <string name="config_provider_label">Email provider</string>
+    <string name="config_sender_label">Sender email address</string>
+    <string name="config_sender_placeholder">name@example.com</string>
     <string name="config_password_label">16-character App Password</string>
     <string name="config_password_placeholder">App Password</string>
-    <string name="config_password_hint">Use the same Google account as the sender address. Spaces are removed automatically.</string>
-    <string name="config_password_show">Show password</string>
-    <string name="config_password_hide">Hide password</string>
+    <string name="config_app_password_help">Enable 2-Step Verification, then create an App Password in your account security settings.</string>
+    <string name="config_password_hint">Use the App Password from the same account as the sender address. Spaces are removed automatically.</string>
     <string name="config_recipients_label">Destination email(s)</string>
     <string name="config_recipients_placeholder">one@example.com, two@example.com</string>
     <string name="config_recipient_same_as_sender">Same as sender</string>
@@ -37,9 +47,8 @@
     <string name="config_test_failure">Failed: %1$s</string>
     <string name="config_save">Save configuration</string>
     <string name="config_saved">Configuration saved</string>
-    <string name="config_app_password_help">Enable 2-Step Verification, then create an App Password in Google Account → Security.</string>
 
-    <string name="keyword_title">Keyword filter</string>
+    <string name="keyword_title">Keyword rules</string>
     <string name="keyword_forward_all">Forward all messages (no filtering)</string>
     <string name="keyword_forward_all_subtitle">When off, only messages containing an enabled keyword are forwarded</string>
     <string name="keyword_empty_warning">Keyword mode is on but no keyword is enabled. All messages will be blocked.</string>
@@ -48,10 +57,9 @@
     <string name="keyword_remove">Remove keyword</string>
     <string name="keyword_hint">Chinese, Japanese and English keywords are matched with NFKC normalization</string>
 
-    <string name="fallback_title">Fallback</string>
+    <string name="fallback_title">Notification fallback</string>
     <string name="fallback_switch">Notification listener fallback</string>
     <string name="fallback_subtitle">Catch RCS or rich messages from system SMS apps; duplicates are suppressed</string>
-
     <string name="battery_title">Low battery alert</string>
     <string name="battery_switch">Email me below 15% battery</string>
     <string name="battery_subtitle">At most one alert every 12 hours on the spare phone</string>
@@ -87,7 +95,7 @@
     <string name="date_time_pattern">yyyy-MM-dd HH:mm</string>
     <string name="forward_footer">[%1$s · %2$s]</string>
     <string name="test_mail_subject">Kuri test email</string>
-    <string name="test_mail_body">This is a test email from Kuri. Your Gmail SMTP configuration works correctly.</string>
+    <string name="test_mail_body">This is a test email from Kuri. Your SMTP configuration works correctly.</string>
     <string name="low_battery_mail_subject">Kuri low battery alert</string>
     <string name="low_battery_mail_body">The spare phone battery is below 15%. Please charge it to keep verification-code forwarding running.</string>
     <string name="error_incomplete_config">Sender, 16-character App Password and at least one recipient are required</string>

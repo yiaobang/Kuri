@@ -1,0 +1,90 @@
+package com.yiaobang.kuri.ui.home
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.yiaobang.kuri.AppContainer
+import com.yiaobang.kuri.R
+import com.yiaobang.kuri.data.ForwardLog
+import com.yiaobang.kuri.data.ForwardStatus
+import com.yiaobang.kuri.data.LogStore
+import com.yiaobang.kuri.data.SettingsStore
+import com.yiaobang.kuri.data.StatsStore
+import com.yiaobang.kuri.util.PermissionChecker
+import com.yiaobang.kuri.work.WorkScheduler
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+
+class HomeViewModel(
+    application: Application,
+    private val settingsStore: SettingsStore,
+    private val logStore: LogStore,
+    private val statsStore: StatsStore,
+    private val workScheduler: WorkScheduler,
+    private val checker: PermissionChecker,
+) : AndroidViewModel(application) {
+
+    private val _uiState = MutableStateFlow(HomeUiState())
+    val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
+
+    private val _effects = Channel<HomeEffect>(Channel.BUFFERED)
+    val effects = _effects.receiveAsFlow()
+
+    fun refresh() {
+        val settings = settingsStore.load()
+        val stats = statsStore.snapshot()
+        _uiState.value = HomeUiState(
+            enabled = settings.enabled,
+            provider = settings.provider,
+            totalSent = stats.total,
+            todaySent = stats.today,
+            logs = logStore.list(),
+            smsGranted = checker.smsGranted(),
+            phoneGranted = checker.phoneGranted(),
+            batteryExempt = checker.batteryOptimizationIgnored(),
+            configComplete = settings.isConfigComplete,
+        )
+    }
+
+    fun onEnabledChange(enabled: Boolean) {
+        settingsStore.save(settingsStore.load().copy(enabled = enabled))
+        refresh()
+    }
+
+    fun retry(log: ForwardLog) {
+        logStore.update(log.id, ForwardStatus.PENDING, null)
+        workScheduler.enqueue(log.copy(status = ForwardStatus.PENDING, error = null), replace = true)
+        refresh()
+    }
+
+    fun clearLogs() {
+        logStore.clear()
+        refresh()
+        viewModelScope.launch {
+            _effects.send(HomeEffect(getApplication<Application>().getString(R.string.log_cleared)))
+        }
+    }
+
+    companion object {
+        fun factory(application: Application): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                    AppContainer.init(application)
+                    return HomeViewModel(
+                        application,
+                        AppContainer.settingsStore,
+                        AppContainer.logStore,
+                        AppContainer.statsStore,
+                        AppContainer.workScheduler,
+                        PermissionChecker(application),
+                    ) as T
+                }
+            }
+    }
+}

@@ -2,15 +2,16 @@ package com.yiaobang.kuri.ui.settings
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.yiaobang.kuri.R
 import com.yiaobang.kuri.AppContainer
+import com.yiaobang.kuri.R
 import com.yiaobang.kuri.data.Keyword
+import com.yiaobang.kuri.data.MailProvider
 import com.yiaobang.kuri.data.Settings
 import com.yiaobang.kuri.data.SettingsStore
 import com.yiaobang.kuri.mail.SmtpSender
 import com.yiaobang.kuri.util.LocaleManager
-import com.yiaobang.kuri.util.PermissionChecker
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -28,7 +29,6 @@ class SettingsViewModel(
     private val smtpSender: SmtpSender,
 ) : AndroidViewModel(application) {
 
-    private val checker = PermissionChecker(application)
     private val _uiState = MutableStateFlow(SettingsUiState())
     val uiState: StateFlow<SettingsUiState> = _uiState.asStateFlow()
 
@@ -39,6 +39,7 @@ class SettingsViewModel(
         val saved = settingsStore.load()
         _uiState.value = SettingsUiState(
             enabled = saved.enabled,
+            provider = saved.provider,
             senderEmail = saved.senderEmail,
             appPassword = saved.appPassword,
             recipientsText = saved.recipients.joinToString(", "),
@@ -48,25 +49,12 @@ class SettingsViewModel(
             lowBatteryAlert = saved.lowBatteryAlert,
             languageTag = LocaleManager.currentTag(),
             configComplete = saved.isConfigComplete,
-            smsPermissionGranted = checker.smsGranted(),
-            phonePermissionGranted = checker.phoneGranted(),
-            batteryOptimizationIgnored = checker.batteryOptimizationIgnored(),
-            notificationAccessGranted = checker.notificationAccessGranted(),
         )
     }
 
-    fun refreshPermissions() {
-        _uiState.update { state ->
-            state.copy(
-                smsPermissionGranted = checker.smsGranted(),
-                phonePermissionGranted = checker.phoneGranted(),
-                batteryOptimizationIgnored = checker.batteryOptimizationIgnored(),
-                notificationAccessGranted = checker.notificationAccessGranted(),
-            )
-        }
-    }
-
     fun onEnabledChange(value: Boolean) = persist { copy(enabled = value) }
+
+    fun onProviderChange(value: MailProvider) = persist { copy(provider = value) }
 
     fun onSenderChange(value: String) = persist { copy(senderEmail = value) }
 
@@ -127,10 +115,6 @@ class SettingsViewModel(
         }
     }
 
-    fun resendPending() {
-        AppContainer.workScheduler.reschedulePending()
-    }
-
     private fun persist(transform: SettingsUiState.() -> SettingsUiState) {
         _uiState.update { state ->
             val next = state.transform()
@@ -145,6 +129,7 @@ class SettingsViewModel(
 
     private fun SettingsUiState.toSettings(): Settings = Settings(
         enabled = enabled,
+        provider = provider,
         senderEmail = senderEmail.trim(),
         appPassword = appPassword,
         recipients = recipientsText.split(Regex("[,\\n;]"))
@@ -158,8 +143,8 @@ class SettingsViewModel(
     )
 
     companion object {
-        fun factory(application: Application): androidx.lifecycle.ViewModelProvider.Factory =
-            object : androidx.lifecycle.ViewModelProvider.Factory {
+        fun factory(application: Application): ViewModelProvider.Factory =
+            object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
                     AppContainer.init(application)

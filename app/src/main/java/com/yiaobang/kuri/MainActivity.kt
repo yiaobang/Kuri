@@ -11,26 +11,26 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import com.yiaobang.kuri.ui.KuriApp
-import com.yiaobang.kuri.ui.logs.LogsViewModel
+import com.yiaobang.kuri.ui.home.HomeViewModel
 import com.yiaobang.kuri.ui.settings.SettingsViewModel
 import com.yiaobang.kuri.ui.theme.KuriTheme
 
 class MainActivity : ComponentActivity() {
 
+    private val homeViewModel: HomeViewModel by viewModels {
+        HomeViewModel.factory(application)
+    }
     private val settingsViewModel: SettingsViewModel by viewModels {
         SettingsViewModel.factory(application)
-    }
-    private val logsViewModel: LogsViewModel by viewModels {
-        LogsViewModel.factory(application)
     }
 
     private val requestSmsPermissions = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { settingsViewModel.refreshPermissions() }
+    ) { homeViewModel.refresh() }
 
     private val requestPhonePermission = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
-    ) { settingsViewModel.refreshPermissions() }
+    ) { homeViewModel.refresh() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -39,8 +39,8 @@ class MainActivity : ComponentActivity() {
         setContent {
             KuriTheme {
                 KuriApp(
+                    homeViewModel = homeViewModel,
                     settingsViewModel = settingsViewModel,
-                    logsViewModel = logsViewModel,
                     onRequestSmsPermission = {
                         requestSmsPermissions.launch(
                             arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS)
@@ -61,13 +61,6 @@ class MainActivity : ComponentActivity() {
                             // Device does not offer this settings screen.
                         }
                     },
-                    onOpenNotificationSettings = {
-                        try {
-                            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-                        } catch (_: Exception) {
-                            // Device does not offer this settings screen.
-                        }
-                    },
                 )
             }
         }
@@ -75,7 +68,6 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        settingsViewModel.refreshPermissions()
-        logsViewModel.refresh()
+        homeViewModel.refresh()
     }
 }
