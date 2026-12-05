@@ -36,20 +36,23 @@ class SettingsViewModel(
     val effects = _effects.receiveAsFlow()
 
     init {
-        val saved = settingsStore.load()
-        _uiState.value = SettingsUiState(
-            enabled = saved.enabled,
-            provider = saved.provider,
-            senderEmail = saved.senderEmail,
-            appPassword = saved.appPassword,
-            recipientsText = saved.recipients.joinToString(", "),
-            keywords = saved.keywords,
-            forwardAll = saved.forwardAll,
-            notificationFallback = saved.notificationFallback,
-            lowBatteryAlert = saved.lowBatteryAlert,
-            languageTag = LocaleManager.currentTag(),
-            configComplete = saved.isConfigComplete,
-        )
+        // Loads EncryptedSharedPreferences off the main thread.
+        viewModelScope.launch(Dispatchers.IO) {
+            val saved = settingsStore.load()
+            _uiState.value = SettingsUiState(
+                enabled = saved.enabled,
+                provider = saved.provider,
+                senderEmail = saved.senderEmail,
+                appPassword = saved.appPassword,
+                recipientsText = saved.recipients.joinToString(", "),
+                keywords = saved.keywords,
+                forwardAll = saved.forwardAll,
+                notificationFallback = saved.notificationFallback,
+                lowBatteryAlert = saved.lowBatteryAlert,
+                languageTag = LocaleManager.currentTag(),
+                configComplete = saved.isConfigComplete,
+            )
+        }
     }
 
     fun onEnabledChange(value: Boolean) = persist { copy(enabled = value) }
@@ -93,7 +96,8 @@ class SettingsViewModel(
     fun onRemoveKeyword(id: String) = persist { copy(keywords = keywords.filterNot { it.id == id }) }
 
     fun save() {
-        settingsStore.save(_uiState.value.toSettings())
+        val settings = _uiState.value.toSettings()
+        viewModelScope.launch(Dispatchers.IO) { settingsStore.save(settings) }
         emitSnackbar(getApplication<Application>().getString(R.string.config_saved))
     }
 
@@ -116,11 +120,15 @@ class SettingsViewModel(
     }
 
     private fun persist(transform: SettingsUiState.() -> SettingsUiState) {
+        var toSave: Settings? = null
         _uiState.update { state ->
             val next = state.transform()
-            settingsStore.save(next.toSettings())
-            next.copy(configComplete = next.toSettings().isConfigComplete)
+            val settings = next.toSettings()
+            toSave = settings
+            next.copy(configComplete = settings.isConfigComplete)
         }
+        val snapshot = toSave ?: return
+        viewModelScope.launch(Dispatchers.IO) { settingsStore.save(snapshot) }
     }
 
     private fun emitSnackbar(text: String) {
@@ -147,7 +155,7 @@ class SettingsViewModel(
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                    AppContainer.init(application)
+                    // Init already runs asynchronously on Dispatchers.IO (see KuriApp).
                     return SettingsViewModel(
                         application,
                         AppContainer.settingsStore,

@@ -143,27 +143,31 @@ private fun ServiceControlCard(
     modifier: Modifier = Modifier,
     onEnabledChange: (Boolean) -> Unit,
 ) {
-    val indicatorColor = if (enabled) {
+    val badgeBackground = if (enabled) {
+        MaterialTheme.colorScheme.primaryContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceVariant
+    }
+    val badgeForeground = if (enabled) {
         MaterialTheme.colorScheme.primary
     } else {
-        MaterialTheme.colorScheme.outlineVariant
+        MaterialTheme.colorScheme.onSurfaceVariant
     }
     KuriCard(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
                     .size(44.dp)
-                    .background(indicatorColor, CircleShape),
+                    .background(badgeBackground, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(14.dp)
-                        .background(
-                            if (enabled) MaterialTheme.colorScheme.onPrimary
-                            else MaterialTheme.colorScheme.surfaceVariant,
-                            CircleShape,
-                        ),
+                Icon(
+                    painter = painterResource(
+                        if (enabled) R.drawable.ic_play else R.drawable.ic_pause
+                    ),
+                    contentDescription = null,
+                    tint = badgeForeground,
+                    modifier = Modifier.size(22.dp),
                 )
             }
             Spacer(Modifier.size(12.dp))

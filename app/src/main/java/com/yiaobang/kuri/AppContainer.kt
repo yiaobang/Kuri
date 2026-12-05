@@ -7,6 +7,13 @@ import com.yiaobang.kuri.data.SettingsStore
 import com.yiaobang.kuri.data.StatsStore
 import com.yiaobang.kuri.mail.SmtpSender
 import com.yiaobang.kuri.work.WorkScheduler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 
 /** Lightweight manual dependency container: no Hilt, no KSP, no generated code. */
 object AppContainer {
@@ -27,6 +34,21 @@ object AppContainer {
     @Volatile
     private var initialized = false
 
+    /** True as soon as every store is constructed (Keystore work done off the main thread). */
+    @Volatile
+    var isReady = false
+        private set
+
+    private val readyFlow = MutableStateFlow(false)
+    val ready: StateFlow<Boolean> = readyFlow.asStateFlow()
+
+    private val initScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /**
+     * Blocking init. Only call from background threads (workers, receivers on goAsync)
+     * or from [initAsync]; never from Application/Activity onCreate on the main thread,
+     * because EncryptedSharedPreferences touches AndroidKeyStore synchronously.
+     */
     fun init(context: Context) {
         if (initialized) return
         synchronized(this) {
@@ -39,6 +61,14 @@ object AppContainer {
             workScheduler = WorkScheduler(app)
             statsStore = StatsStore(app)
             initialized = true
+            isReady = true
+            readyFlow.value = true
         }
+    }
+
+    /** Moves Keystore/EncryptedSharedPreferences construction onto Dispatchers.IO. */
+    fun initAsync(context: Context) {
+        if (initialized) return
+        initScope.launch { init(context) }
     }
 }

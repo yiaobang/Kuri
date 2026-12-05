@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Kuri</string>
     <string name="subtitle">短信自动转发至 Gmail</string>
+    <string name="splash_subtitle">短信自动转发 / SMS to Gmail</string>
 
     <string name="nav_home">概览</string>
     <string name="nav_settings">设置</string>
@@ -24,7 +25,7 @@
     <string name="status_phone_permission">手机状态权限（识别卡槽 / eSIM）</string>
     <string name="status_battery">电池优化白名单</string>
     <string name="status_notification_access">通知使用权</string>
-    <string name="status_config">邮箱配置</string>
+    <string name="status_config">请完成发件邮箱、授权码与收件邮箱配置</string>
     <string name="status_ok">正常</string>
     <string name="status_missing">待处理</string>
     <string name="status_grant">授予</string>

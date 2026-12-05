@@ -12,8 +12,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -83,18 +85,25 @@ fun KuriApp(
 
 @Composable
 private fun KuriRail(selectedTab: Int, onSelect: (Int) -> Unit) {
+    val itemColors = NavigationRailItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+    )
     NavigationRail {
         NavigationRailItem(
             selected = selectedTab == 0,
             onClick = { onSelect(0) },
             icon = { Icon(Icons.Filled.Home, contentDescription = null) },
             label = { Text(stringResource(R.string.nav_home)) },
+            colors = itemColors,
         )
         NavigationRailItem(
             selected = selectedTab == 1,
             onClick = { onSelect(1) },
             icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
             label = { Text(stringResource(R.string.nav_settings)) },
+            colors = itemColors,
         )
     }
 }
@@ -130,18 +139,25 @@ private fun KuriContent(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
             if (showBottomBar) {
+                val itemColors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    selectedTextColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                    indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                )
                 NavigationBar {
                     NavigationBarItem(
                         selected = selectedTab == 0,
                         onClick = { onSelectTab(0) },
                         icon = { Icon(Icons.Filled.Home, contentDescription = null) },
                         label = { Text(stringResource(R.string.nav_home)) },
+                        colors = itemColors,
                     )
                     NavigationBarItem(
                         selected = selectedTab == 1,
                         onClick = { onSelectTab(1) },
                         icon = { Icon(Icons.Filled.Settings, contentDescription = null) },
                         label = { Text(stringResource(R.string.nav_settings)) },
+                        colors = itemColors,
                     )
                 }
             }

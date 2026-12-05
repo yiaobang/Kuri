@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Kuri</string>
     <string name="subtitle">SMS を Gmail へ自動転送</string>
+    <string name="splash_subtitle">SMS を Gmail へ自動転送</string>
 
     <string name="nav_home">ホーム</string>
     <string name="nav_settings">設定</string>
@@ -24,7 +25,7 @@
     <string name="status_phone_permission">端末情報権限（SIM / eSIM 判定）</string>
     <string name="status_battery">バッテリー最適化の例外</string>
     <string name="status_notification_access">通知へのアクセス権限</string>
-    <string name="status_config">メール設定</string>
+    <string name="status_config">送信元メール・アプリパスワード・宛先の設定を完了してください</string>
     <string name="status_ok">OK</string>
     <string name="status_missing">未設定</string>
     <string name="status_grant">許可</string>

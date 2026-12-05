@@ -2,10 +2,13 @@ package com.yiaobang.kuri
 
 import android.app.Application
 
-/** Initializes the lightweight container once; no foreground service is started. */
+/**
+ * Kicks off the lightweight container on Dispatchers.IO; no foreground service is started.
+ * Keystore-backed EncryptedSharedPreferences is never touched on the main thread.
+ */
 class KuriApp : Application() {
     override fun onCreate() {
         super.onCreate()
-        AppContainer.init(this)
+        AppContainer.initAsync(this)
     }
 }

@@ -1,19 +1,35 @@
 package com.yiaobang.kuri
 
 import android.Manifest
+import android.animation.ObjectAnimator
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.Settings
+import android.view.View
+import android.view.animation.DecelerateInterpolator
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.core.animation.doOnEnd
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.splashscreen.SplashScreenViewProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yiaobang.kuri.ui.KuriApp
+import com.yiaobang.kuri.ui.brand.BrandIntro
 import com.yiaobang.kuri.ui.home.HomeViewModel
 import com.yiaobang.kuri.ui.settings.SettingsViewModel
 import com.yiaobang.kuri.ui.theme.KuriTheme
+import kotlinx.coroutines.delay
 
 class MainActivity : ComponentActivity() {
 
@@ -33,41 +49,69 @@ class MainActivity : ComponentActivity() {
     ) { homeViewModel.refresh() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Stage 1: native SplashScreen; dismiss with a smooth fade into the Compose intro.
+        val splashScreen = installSplashScreen()
+        splashScreen.setOnExitAnimationListener { provider: SplashScreenViewProvider ->
+            ObjectAnimator.ofFloat(provider.view, View.ALPHA, 1f, 0f).apply {
+                duration = 200
+                interpolator = DecelerateInterpolator()
+                doOnEnd { provider.remove() }
+                start()
+            }
+        }
         super.onCreate(savedInstanceState)
-        AppContainer.init(applicationContext)
         enableEdgeToEdge()
         setContent {
             KuriTheme {
-                KuriApp(
-                    homeViewModel = homeViewModel,
-                    settingsViewModel = settingsViewModel,
-                    onRequestSmsPermission = {
-                        requestSmsPermissions.launch(
-                            arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS)
-                        )
-                    },
-                    onRequestPhonePermission = {
-                        requestPhonePermission.launch(Manifest.permission.READ_PHONE_STATE)
-                    },
-                    onOpenBatterySettings = {
-                        try {
-                            startActivity(
-                                Intent(
-                                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                    Uri.parse("package:$packageName"),
+                val ready by AppContainer.ready.collectAsStateWithLifecycle()
+                var introDone by remember { mutableStateOf(false) }
+                LaunchedEffect(Unit) {
+                    delay(600)
+                    introDone = true
+                }
+                // Stage 2: brand intro runs in parallel with the async config load,
+                // then cross-fades into the main UI once both are finished.
+                val showIntro = !ready || !introDone
+                Crossfade(
+                    targetState = showIntro,
+                    animationSpec = tween(durationMillis = 300),
+                    label = "introGate",
+                ) { intro ->
+                    if (intro) {
+                        BrandIntro()
+                    } else {
+                        KuriApp(
+                            homeViewModel = homeViewModel,
+                            settingsViewModel = settingsViewModel,
+                            onRequestSmsPermission = {
+                                requestSmsPermissions.launch(
+                                    arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS)
                                 )
-                            )
-                        } catch (_: Exception) {
-                            // Device does not offer this settings screen.
-                        }
-                    },
-                )
+                            },
+                            onRequestPhonePermission = {
+                                requestPhonePermission.launch(Manifest.permission.READ_PHONE_STATE)
+                            },
+                            onOpenBatterySettings = {
+                                try {
+                                    startActivity(
+                                        Intent(
+                                            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                            Uri.parse("package:$packageName"),
+                                        )
+                                    )
+                                } catch (_: Exception) {
+                                    // Device does not offer this settings screen.
+                                }
+                            },
+                        )
+                    }
+                }
             }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        homeViewModel.refresh()
+        if (AppContainer.isReady) homeViewModel.refresh()
     }
 }

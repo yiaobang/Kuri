@@ -13,6 +13,7 @@ import com.yiaobang.kuri.data.SettingsStore
 import com.yiaobang.kuri.data.StatsStore
 import com.yiaobang.kuri.util.PermissionChecker
 import com.yiaobang.kuri.work.WorkScheduler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -36,19 +37,23 @@ class HomeViewModel(
     val effects = _effects.receiveAsFlow()
 
     fun refresh() {
-        val settings = settingsStore.load()
-        val stats = statsStore.snapshot()
-        _uiState.value = HomeUiState(
-            enabled = settings.enabled,
-            provider = settings.provider,
-            totalSent = stats.total,
-            todaySent = stats.today,
-            logs = logStore.list(),
-            smsGranted = checker.smsGranted(),
-            phoneGranted = checker.phoneGranted(),
-            batteryExempt = checker.batteryOptimizationIgnored(),
-            configComplete = settings.isConfigComplete,
-        )
+        // Settings load touches EncryptedSharedPreferences and logs/stats read files;
+        // keep all of it off the main thread.
+        viewModelScope.launch(Dispatchers.IO) {
+            val settings = settingsStore.load()
+            val stats = statsStore.snapshot()
+            _uiState.value = HomeUiState(
+                enabled = settings.enabled,
+                provider = settings.provider,
+                totalSent = stats.total,
+                todaySent = stats.today,
+                logs = logStore.list(),
+                smsGranted = checker.smsGranted(),
+                phoneGranted = checker.phoneGranted(),
+                batteryExempt = checker.batteryOptimizationIgnored(),
+                configComplete = settings.isConfigComplete,
+            )
+        }
     }
 
     fun onEnabledChange(enabled: Boolean) {
@@ -75,7 +80,8 @@ class HomeViewModel(
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                    AppContainer.init(application)
+                    // Init already runs asynchronously on Dispatchers.IO (see KuriApp);
+                    // stores are only touched after AppContainer.ready flips true.
                     return HomeViewModel(
                         application,
                         AppContainer.settingsStore,

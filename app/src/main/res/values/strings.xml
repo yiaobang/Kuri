@@ -1,6 +1,7 @@
 <resources>
     <string name="app_name">Kuri</string>
     <string name="subtitle">SMS to Gmail · Automatic Forwarding</string>
+    <string name="splash_subtitle">SMS to Gmail · Auto forward</string>
 
     <string name="nav_home">Home</string>
     <string name="nav_settings">Settings</string>
@@ -24,7 +25,7 @@
     <string name="status_phone_permission">Phone state permission (SIM / eSIM)</string>
     <string name="status_battery">Battery optimization whitelist</string>
     <string name="status_notification_access">Notification access</string>
-    <string name="status_config">Email configuration</string>
+    <string name="status_config">Complete sender email, app password and recipient setup</string>
     <string name="status_ok">OK</string>
     <string name="status_missing">Not ready</string>
     <string name="status_grant">Grant</string>

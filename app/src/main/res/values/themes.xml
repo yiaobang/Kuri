@@ -2,4 +2,13 @@
 <resources>
 
     <style name="Theme.Kuri" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!-- Native SplashScreen (stage 1): shows instantly at process start,
+         then hands over to Theme.Kuri for the Compose brand intro (stage 2). -->
+    <style name="Theme.Kuri.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_icon</item>
+        <item name="windowSplashScreenAnimationDuration">400</item>
+        <item name="postSplashScreenTheme">@style/Theme.Kuri</item>
+    </style>
 </resources>
