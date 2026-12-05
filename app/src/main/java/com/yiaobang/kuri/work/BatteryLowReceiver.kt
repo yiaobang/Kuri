@@ -41,7 +41,7 @@ class BatteryLowReceiver : BroadcastReceiver() {
         }
     }
 
-    private companion object {
+    companion object {
         const val COOLDOWN_MS = 12L * 60 * 60 * 1000
     }
 }

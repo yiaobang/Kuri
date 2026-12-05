@@ -99,6 +99,10 @@
     <string name="sim_esim">eSIM</string>
     <string name="unknown_number">不明な番号</string>
 
+    <string name="service_notification_channel">転送サービス</string>
+    <string name="service_notification_title">Kuri 実行中</string>
+    <string name="service_notification_text">着信 SMS を監視し、一致したメッセージをメールに転送しています</string>
+
     <string name="date_time_pattern">yyyy-MM-dd HH:mm</string>
     <string name="forward_footer">[%1$s · %2$s]</string>
     <string name="test_mail_subject">Kuri テストメール</string>

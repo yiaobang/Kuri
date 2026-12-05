@@ -12,6 +12,7 @@ import com.yiaobang.kuri.data.LogStore
 import com.yiaobang.kuri.data.SettingsStore
 import com.yiaobang.kuri.data.StatsStore
 import com.yiaobang.kuri.util.PermissionChecker
+import com.yiaobang.kuri.service.ForwardingService
 import com.yiaobang.kuri.work.WorkScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -57,7 +58,19 @@ class HomeViewModel(
     }
 
     fun onEnabledChange(enabled: Boolean) {
-        settingsStore.save(settingsStore.load().copy(enabled = enabled))
+        viewModelScope.launch(Dispatchers.IO) {
+            // EncryptedSharedPreferences must never be touched on the main thread.
+            settingsStore.save(settingsStore.load().copy(enabled = enabled))
+        }
+        // Foreground keep-alive follows the manual switch: user on → start,
+        // user off → stop; never armed by boot or any other trigger.
+        if (enabled) {
+            runCatching { ForwardingService.start(getApplication()) }
+        } else {
+            ForwardingService.stop(getApplication())
+        }
+        // The 45-min battery sweep is likewise owned by the master switch.
+        workScheduler.updateBatteryMonitoring(enabled)
         refresh()
     }
 

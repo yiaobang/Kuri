@@ -2,6 +2,7 @@ package com.yiaobang.kuri.work
 
 import android.content.Context
 import android.os.BatteryManager
+import android.os.PowerManager
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.yiaobang.kuri.AppContainer
@@ -20,6 +21,16 @@ class ForwardWorker(
         val kind = inputData.getString(WorkScheduler.KEY_KIND) ?: WorkScheduler.KIND_FORWARD
         val logId = inputData.getString(WorkScheduler.KEY_LOG_ID).orEmpty()
         val settings = AppContainer.settingsStore.load()
+
+        val powerManager =
+            applicationContext.getSystemService(Context.POWER_SERVICE) as? PowerManager
+        val wakeLock = powerManager?.newWakeLock(
+            PowerManager.PARTIAL_WAKE_LOCK,
+            "kuri:smtp_send",
+        )?.apply {
+            setReferenceCounted(false)
+            acquire(WAKELOCK_TIMEOUT_MS)
+        }
 
         try {
             when (kind) {
@@ -46,10 +57,17 @@ class ForwardWorker(
                 AppContainer.logStore.update(logId, ForwardStatus.FAILED, message)
             }
             if (runAttemptCount >= MAX_ATTEMPTS) Result.failure() else Result.retry()
+        } finally {
+            // Strict timeout already guards acquisition; release immediately in
+            // every path so the CPU is never held longer than the send itself.
+            runCatching { if (wakeLock?.isHeld == true) wakeLock.release() }
         }
     }
 
     private companion object {
         const val MAX_ATTEMPTS = 12
+
+        /** Hard ceiling for the send-phase wake lock; fails safe via auto-release. */
+        const val WAKELOCK_TIMEOUT_MS = 15_000L
     }
 }

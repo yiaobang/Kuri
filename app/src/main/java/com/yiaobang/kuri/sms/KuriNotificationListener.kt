@@ -1,13 +1,20 @@
 package com.yiaobang.kuri.sms
 
 import android.app.Notification
+import android.content.ComponentName
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.yiaobang.kuri.AppContainer
 import com.yiaobang.kuri.R
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /** Optional RCS / rich-message fallback, deduplicated against the SMS_RECEIVED path. */
 class KuriNotificationListener : NotificationListenerService() {
+
+    private val reconnectScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         val notification = sbn ?: return
@@ -33,6 +40,21 @@ class KuriNotificationListener : NotificationListenerService() {
             body = body,
             simLabel = getString(R.string.sim_unknown),
         )
+    }
+
+    /**
+     * Rebind ONLY while the user's master switch is on and the notification
+     * fallback is enabled. With the switch off the listener stays disconnected —
+     * no silent reconnect, no background wake-ups.
+     */
+    override fun onListenerDisconnected() {
+        reconnectScope.launch {
+            AppContainer.init(this@KuriNotificationListener)
+            val settings = AppContainer.settingsStore.load()
+            if (settings.enabled && settings.notificationFallback) {
+                requestRebind(ComponentName(this@KuriNotificationListener, KuriNotificationListener::class.java))
+            }
+        }
     }
 
     private companion object {

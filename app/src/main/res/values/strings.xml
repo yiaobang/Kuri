@@ -99,6 +99,10 @@
     <string name="sim_esim">eSIM</string>
     <string name="unknown_number">Unknown number</string>
 
+    <string name="service_notification_channel">Forwarding service</string>
+    <string name="service_notification_title">Kuri is running</string>
+    <string name="service_notification_text">Watching incoming SMS and forwarding matches to your inbox</string>
+
     <string name="date_time_pattern">yyyy-MM-dd HH:mm</string>
     <string name="forward_footer">[%1$s · %2$s]</string>
     <string name="test_mail_subject">Kuri test email</string>

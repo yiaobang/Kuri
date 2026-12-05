@@ -4,13 +4,13 @@ import android.content.Context
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.Data
+import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.yiaobang.kuri.data.ForwardLog
-import com.yiaobang.kuri.data.ForwardStatus
-import com.yiaobang.kuri.data.LogStore
 import java.util.concurrent.TimeUnit
 
 /** Enqueues durable, network-constrained delivery jobs with exponential backoff. */
@@ -18,7 +18,6 @@ class WorkScheduler(context: Context) {
 
     private val appContext = context.applicationContext
     private val workManager = WorkManager.getInstance(appContext)
-    private val logs: LogStore get() = com.yiaobang.kuri.AppContainer.logStore
 
     fun enqueue(log: ForwardLog, replace: Boolean = false) {
         workManager.enqueueUniqueWork(
@@ -46,11 +45,23 @@ class WorkScheduler(context: Context) {
         )
     }
 
-    /** Called after BOOT_COMPLETED to re-arm unfinished deliveries. */
-    fun reschedulePending() {
-        logs.list()
-            .filter { it.status != ForwardStatus.SENT }
-            .forEach { enqueue(it) }
+    /**
+     * Arms or disarms the low-frequency battery sweep (45 min periodic).
+     * Only active while the user keeps forwarding enabled — never a
+     * standalone poller.
+     */
+    fun updateBatteryMonitoring(active: Boolean) {
+        if (active) {
+            workManager.enqueueUniquePeriodicWork(
+                PERIODIC_BATTERY_CHECK,
+                ExistingPeriodicWorkPolicy.KEEP,
+                PeriodicWorkRequestBuilder<BatteryCheckWorker>(45, TimeUnit.MINUTES)
+                    .addTag(TAG_KURI)
+                    .build()
+            )
+        } else {
+            workManager.cancelUniqueWork(PERIODIC_BATTERY_CHECK)
+        }
     }
 
     private fun buildRequest(data: Data) = OneTimeWorkRequestBuilder<ForwardWorker>()
@@ -71,5 +82,6 @@ class WorkScheduler(context: Context) {
         const val KIND_BATTERY = "battery"
         private const val TAG_KURI = "kuri_delivery"
         private const val BACKOFF_SECONDS = 30L
+        private const val PERIODIC_BATTERY_CHECK = "kuri_battery_check"
     }
 }
