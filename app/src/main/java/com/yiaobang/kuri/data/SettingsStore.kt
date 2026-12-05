@@ -45,6 +45,9 @@ class SettingsStore(context: Context) {
 
     fun load(): Settings = Settings(
         enabled = prefs.getBoolean(KEY_ENABLED, false),
+        provider = runCatching {
+            MailProvider.valueOf(prefs.getString(KEY_PROVIDER, MailProvider.GMAIL.name).orEmpty())
+        }.getOrDefault(MailProvider.GMAIL),
         senderEmail = prefs.getString(KEY_SENDER, "").orEmpty(),
         appPassword = prefs.getString(KEY_PASSWORD, "").orEmpty(),
         recipients = parseRecipients(prefs.getString(KEY_RECIPIENTS, "").orEmpty()),
@@ -61,6 +64,7 @@ class SettingsStore(context: Context) {
     fun save(settings: Settings) {
         prefs.edit {
             putBoolean(KEY_ENABLED, settings.enabled)
+            putString(KEY_PROVIDER, settings.provider.name)
             putString(KEY_SENDER, settings.senderEmail.trim())
             putString(KEY_PASSWORD, settings.appPassword.replace(Regex("\\s+"), ""))
             putString(KEY_RECIPIENTS, settings.recipients.joinToString("\n"))
@@ -119,6 +123,7 @@ class SettingsStore(context: Context) {
     private companion object {
         const val FILE_NAME = "kuri_secure_preferences"
         const val KEY_ENABLED = "enabled"
+        const val KEY_PROVIDER = "mail_provider"
         const val KEY_SENDER = "sender_email"
         const val KEY_PASSWORD = "app_password"
         const val KEY_RECIPIENTS = "recipients"

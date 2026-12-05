@@ -1,5 +1,12 @@
 package com.yiaobang.kuri.data
 
+/** Supported SMTP providers; all use SSL on port 465. */
+enum class MailProvider(val host: String) {
+    GMAIL("smtp.gmail.com"),
+    QQ("smtp.qq.com"),
+    NETEASE("smtp.163.com"),
+}
+
 /** A single user-defined verification-code keyword. */
 data class Keyword(
     val id: String,
@@ -10,6 +17,7 @@ data class Keyword(
 /** Immutable snapshot of all user preferences consumed by both UI and receivers. */
 data class Settings(
     val enabled: Boolean = false,
+    val provider: MailProvider = MailProvider.GMAIL,
     val senderEmail: String = "",
     val appPassword: String = "",
     val recipients: List<String> = emptyList(),

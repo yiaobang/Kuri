@@ -4,6 +4,7 @@ import android.content.Context
 import com.yiaobang.kuri.data.DedupStore
 import com.yiaobang.kuri.data.LogStore
 import com.yiaobang.kuri.data.SettingsStore
+import com.yiaobang.kuri.data.StatsStore
 import com.yiaobang.kuri.mail.SmtpSender
 import com.yiaobang.kuri.work.WorkScheduler
 
@@ -20,6 +21,8 @@ object AppContainer {
         private set
     lateinit var workScheduler: WorkScheduler
         private set
+    lateinit var statsStore: StatsStore
+        private set
 
     @Volatile
     private var initialized = false
@@ -34,6 +37,7 @@ object AppContainer {
             dedupStore = DedupStore(app)
             smtpSender = SmtpSender(app)
             workScheduler = WorkScheduler(app)
+            statsStore = StatsStore(app)
             initialized = true
         }
     }

@@ -31,6 +31,7 @@ class ForwardWorker(
             }
             if (logId.isNotBlank()) {
                 AppContainer.logStore.update(logId, ForwardStatus.SENT, null)
+                if (kind != WorkScheduler.KIND_BATTERY) AppContainer.statsStore.recordSent()
             }
             Result.success()
         } catch (e: Exception) {

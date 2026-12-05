@@ -17,7 +17,7 @@ import javax.mail.Transport
 import javax.mail.internet.InternetAddress
 import javax.mail.internet.MimeMessage
 
-/** Direct Gmail SMTP-over-SSL transport. No relay server, no third-party SDK. */
+/** Direct SMTP-over-SSL transport for Gmail / QQ / 163. No relay server or SDK. */
 class SmtpSender(private val context: Context) {
 
     fun sendForward(log: ForwardLog, settings: Settings) {
@@ -54,7 +54,7 @@ class SmtpSender(private val context: Context) {
         }
 
         val props = Properties().apply {
-            put("mail.smtp.host", HOST)
+            put("mail.smtp.host", settings.provider.host)
             put("mail.smtp.port", PORT)
             put("mail.smtp.ssl.enable", "true")
             put("mail.smtp.socketFactory.port", PORT)
@@ -91,7 +91,6 @@ class SmtpSender(private val context: Context) {
     }
 
     private companion object {
-        const val HOST = "smtp.gmail.com"
         const val PORT = "465"
     }
 }
