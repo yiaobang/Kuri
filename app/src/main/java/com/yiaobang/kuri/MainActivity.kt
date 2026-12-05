@@ -1,47 +1,81 @@
 package com.yiaobang.kuri
 
+import android.Manifest
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import com.yiaobang.kuri.ui.KuriApp
+import com.yiaobang.kuri.ui.logs.LogsViewModel
+import com.yiaobang.kuri.ui.settings.SettingsViewModel
 import com.yiaobang.kuri.ui.theme.KuriTheme
 
 class MainActivity : ComponentActivity() {
+
+    private val settingsViewModel: SettingsViewModel by viewModels {
+        SettingsViewModel.factory(application)
+    }
+    private val logsViewModel: LogsViewModel by viewModels {
+        LogsViewModel.factory(application)
+    }
+
+    private val requestSmsPermissions = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { settingsViewModel.refreshPermissions() }
+
+    private val requestPhonePermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { settingsViewModel.refreshPermissions() }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppContainer.init(applicationContext)
         enableEdgeToEdge()
         setContent {
             KuriTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+                KuriApp(
+                    settingsViewModel = settingsViewModel,
+                    logsViewModel = logsViewModel,
+                    onRequestSmsPermission = {
+                        requestSmsPermissions.launch(
+                            arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS)
+                        )
+                    },
+                    onRequestPhonePermission = {
+                        requestPhonePermission.launch(Manifest.permission.READ_PHONE_STATE)
+                    },
+                    onOpenBatterySettings = {
+                        try {
+                            startActivity(
+                                Intent(
+                                    Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                    Uri.parse("package:$packageName"),
+                                )
+                            )
+                        } catch (_: Exception) {
+                            // Device does not offer this settings screen.
+                        }
+                    },
+                    onOpenNotificationSettings = {
+                        try {
+                            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+                        } catch (_: Exception) {
+                            // Device does not offer this settings screen.
+                        }
+                    },
+                )
             }
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    KuriTheme {
-        Greeting("Android")
+    override fun onResume() {
+        super.onResume()
+        settingsViewModel.refreshPermissions()
+        logsViewModel.refresh()
     }
 }
