@@ -1,0 +1,131 @@
+package com.yiaobang.kuri.data
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.core.content.edit
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Keystore-backed preferences. Credentials never leave this store in plain text
+ * and are never written to logcat. No DataStore / Room / annotation processors.
+ */
+class SettingsStore(context: Context) {
+
+    private val appContext = context.applicationContext
+    private val prefs: SharedPreferences = openEncryptedPrefs()
+
+    @Suppress("DEPRECATION")
+    private fun openEncryptedPrefs(): SharedPreferences {
+        val masterKey = MasterKey.Builder(appContext)
+            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+            .build()
+        return try {
+            EncryptedSharedPreferences.create(
+                appContext,
+                FILE_NAME,
+                masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+            )
+        } catch (e: Exception) {
+            // A lost keystore makes the file unreadable; start fresh rather than crash.
+            appContext.deleteSharedPreferences(FILE_NAME)
+            EncryptedSharedPreferences.create(
+                appContext,
+                FILE_NAME,
+                masterKey,
+                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+            )
+        }
+    }
+
+    fun load(): Settings = Settings(
+        enabled = prefs.getBoolean(KEY_ENABLED, false),
+        senderEmail = prefs.getString(KEY_SENDER, "").orEmpty(),
+        appPassword = prefs.getString(KEY_PASSWORD, "").orEmpty(),
+        recipients = parseRecipients(prefs.getString(KEY_RECIPIENTS, "").orEmpty()),
+        keywords = if (prefs.contains(KEY_KEYWORDS)) {
+            parseKeywords(prefs.getString(KEY_KEYWORDS, "[]").orEmpty())
+        } else {
+            Settings.DEFAULT_KEYWORDS
+        },
+        forwardAll = prefs.getBoolean(KEY_FORWARD_ALL, false),
+        notificationFallback = prefs.getBoolean(KEY_NOTIFICATION_FALLBACK, false),
+        lowBatteryAlert = prefs.getBoolean(KEY_LOW_BATTERY, true),
+    )
+
+    fun save(settings: Settings) {
+        prefs.edit {
+            putBoolean(KEY_ENABLED, settings.enabled)
+            putString(KEY_SENDER, settings.senderEmail.trim())
+            putString(KEY_PASSWORD, settings.appPassword.replace(Regex("\\s+"), ""))
+            putString(KEY_RECIPIENTS, settings.recipients.joinToString("\n"))
+            putString(KEY_KEYWORDS, encodeKeywords(settings.keywords))
+            putBoolean(KEY_FORWARD_ALL, settings.forwardAll)
+            putBoolean(KEY_NOTIFICATION_FALLBACK, settings.notificationFallback)
+            putBoolean(KEY_LOW_BATTERY, settings.lowBatteryAlert)
+        }
+    }
+
+    fun lastBatteryAlertAt(): Long = prefs.getLong(KEY_LAST_BATTERY_ALERT, 0L)
+
+    fun markBatteryAlert(timestamp: Long) {
+        prefs.edit { putLong(KEY_LAST_BATTERY_ALERT, timestamp) }
+    }
+
+    private fun parseRecipients(raw: String): List<String> = raw
+        .split(Regex("[,\\n;]"))
+        .map { it.trim() }
+        .filter { it.isNotEmpty() && it.contains('@') }
+        .distinct()
+
+    private fun encodeKeywords(keywords: List<Keyword>): String {
+        val array = JSONArray()
+        keywords.forEach { keyword ->
+            array.put(
+                JSONObject()
+                    .put("id", keyword.id)
+                    .put("text", keyword.text)
+                    .put("enabled", keyword.enabled)
+            )
+        }
+        return array.toString()
+    }
+
+    private fun parseKeywords(raw: String): List<Keyword> {
+        val result = mutableListOf<Keyword>()
+        try {
+            val array = JSONArray(raw)
+            for (i in 0 until array.length()) {
+                val item = array.optJSONObject(i) ?: continue
+                val text = item.optString("text")
+                if (text.isBlank()) continue
+                result += Keyword(
+                    id = item.optString("id").ifBlank { "keyword_$i" },
+                    text = text,
+                    enabled = item.optBoolean("enabled", true),
+                )
+            }
+        } catch (_: Exception) {
+            // Corrupt payload: fall back to whatever was parsed before the error.
+        }
+        return result
+    }
+
+    private companion object {
+        const val FILE_NAME = "kuri_secure_preferences"
+        const val KEY_ENABLED = "enabled"
+        const val KEY_SENDER = "sender_email"
+        const val KEY_PASSWORD = "app_password"
+        const val KEY_RECIPIENTS = "recipients"
+        const val KEY_KEYWORDS = "keywords"
+        const val KEY_FORWARD_ALL = "forward_all"
+        const val KEY_NOTIFICATION_FALLBACK = "notification_fallback"
+        const val KEY_LOW_BATTERY = "low_battery_alert"
+        const val KEY_LAST_BATTERY_ALERT = "last_battery_alert_at"
+    }
+}

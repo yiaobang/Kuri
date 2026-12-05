@@ -1,0 +1,35 @@
+package com.yiaobang.kuri.data
+
+/** A single user-defined verification-code keyword. */
+data class Keyword(
+    val id: String,
+    val text: String,
+    val enabled: Boolean = true,
+)
+
+/** Immutable snapshot of all user preferences consumed by both UI and receivers. */
+data class Settings(
+    val enabled: Boolean = false,
+    val senderEmail: String = "",
+    val appPassword: String = "",
+    val recipients: List<String> = emptyList(),
+    val keywords: List<Keyword> = DEFAULT_KEYWORDS,
+    val forwardAll: Boolean = false,
+    val notificationFallback: Boolean = false,
+    val lowBatteryAlert: Boolean = true,
+) {
+    val isConfigComplete: Boolean
+        get() = senderEmail.isNotBlank() && appPassword.length >= 16 && recipients.isNotEmpty()
+
+    companion object {
+        /** Fixed tri-language defaults; never translated or replaced by UI locale. */
+        val DEFAULT_KEYWORDS: List<Keyword> = listOf(
+            Keyword("default_zh_1", "验证码"),
+            Keyword("default_ja_1", "確認コード"),
+            Keyword("default_ja_2", "認証コード"),
+            Keyword("default_ja_3", "認証番号"),
+            Keyword("default_en_1", "verification code"),
+            Keyword("default_en_2", "one-time password"),
+        )
+    }
+}

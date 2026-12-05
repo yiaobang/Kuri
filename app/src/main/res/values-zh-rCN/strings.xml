@@ -1,0 +1,98 @@
+<resources>
+    <string name="app_name">Kuri</string>
+    <string name="subtitle">短信自动转发至 Gmail</string>
+
+    <string name="nav_settings">设置</string>
+    <string name="nav_logs">记录</string>
+
+    <string name="master_switch">启用短信自动转发</string>
+    <string name="master_switch_subtitle">随时暂停或恢复转发与发送队列</string>
+
+    <string name="status_title">状态自检</string>
+    <string name="status_sms_permission">短信接收与读取权限</string>
+    <string name="status_phone_permission">手机状态权限（识别卡槽 / eSIM）</string>
+    <string name="status_battery">已忽略电池优化</string>
+    <string name="status_notification_access">通知使用权</string>
+    <string name="status_config">发件邮箱、密码、收件邮箱与关键词已配置</string>
+    <string name="status_ok">正常</string>
+    <string name="status_missing">待处理</string>
+    <string name="status_grant">授予</string>
+    <string name="status_open_settings">打开设置</string>
+    <string name="status_battery_hint">请在备用机上保持 Kuri 后台运行</string>
+
+    <string name="config_title">Gmail SMTP 配置</string>
+    <string name="config_sender_label">发件 Gmail 地址</string>
+    <string name="config_sender_placeholder">name@gmail.com</string>
+    <string name="config_password_label">16 位应用专用密码</string>
+    <string name="config_password_placeholder">应用专用密码</string>
+    <string name="config_password_hint">必须与发件邮箱属于同一个 Google 账号，空格会自动去除。</string>
+    <string name="config_password_show">显示密码</string>
+    <string name="config_password_hide">隐藏密码</string>
+    <string name="config_recipients_label">目的邮箱（可多个）</string>
+    <string name="config_recipients_placeholder">one@example.com, two@example.com</string>
+    <string name="config_recipient_same_as_sender">与发件邮箱相同</string>
+    <string name="config_test_mail">发送测试邮件</string>
+    <string name="config_testing">发送中…</string>
+    <string name="config_test_success">测试邮件发送成功</string>
+    <string name="config_test_failure">发送失败：%1$s</string>
+    <string name="config_save">保存配置</string>
+    <string name="config_saved">配置已保存</string>
+    <string name="config_app_password_help">开启两步验证后，在 Google 账号 → 安全性中创建应用专用密码。</string>
+
+    <string name="keyword_title">关键词过滤</string>
+    <string name="keyword_forward_all">转发全部短信（不过滤）</string>
+    <string name="keyword_forward_all_subtitle">关闭时仅转发包含已启用关键词的短信</string>
+    <string name="keyword_empty_warning">当前为关键词模式，但没有任何启用的关键词，所有短信都会被拦截。</string>
+    <string name="keyword_add_placeholder">添加关键词</string>
+    <string name="keyword_add">添加</string>
+    <string name="keyword_remove">删除关键词</string>
+    <string name="keyword_hint">支持中 / 日 / 英关键词，并做 NFKC 归一化匹配</string>
+
+    <string name="fallback_title">兜底方案</string>
+    <string name="fallback_switch">启用通知监听兜底</string>
+    <string name="fallback_subtitle">捕获系统短信应用的 RCS / 富媒体消息，自动去重</string>
+
+    <string name="battery_title">低电量提醒</string>
+    <string name="battery_switch">电量低于 15% 时发邮件提醒</string>
+    <string name="battery_subtitle">备用机每 12 小时最多提醒一次</string>
+
+    <string name="language_title">语言</string>
+    <string name="language_follow_system">跟随系统</string>
+    <string name="language_zh">简体中文</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_en">English</string>
+
+    <string name="logs_title">转发记录</string>
+    <string name="logs_empty">暂无转发记录</string>
+    <string name="log_status_pending">待发送</string>
+    <string name="log_status_sent">已发送</string>
+    <string name="log_status_failed">失败</string>
+    <string name="log_retry">手动重试</string>
+    <string name="log_clear">清空记录</string>
+    <string name="log_cleared">记录已清空</string>
+    <string name="log_refresh">刷新</string>
+    <string name="log_keyword">命中关键词</string>
+    <string name="log_keyword_none">全量转发模式</string>
+    <string name="log_body_label">短信正文</string>
+    <string name="log_error">错误详情</string>
+    <string name="log_time_label">接收时间</string>
+    <string name="log_sim_label">卡槽</string>
+    <string name="log_sender_label">发件号码</string>
+
+    <string name="sim_unknown">未知卡槽</string>
+    <string name="sim_slot">SIM %1$d</string>
+    <string name="sim_esim">eSIM</string>
+    <string name="unknown_number">未知号码</string>
+
+    <string name="date_time_pattern">yyyy-MM-dd HH:mm</string>
+    <string name="forward_footer">[%1$s · %2$s]</string>
+    <string name="test_mail_subject">Kuri 测试邮件</string>
+    <string name="test_mail_body">这是一封来自 Kuri 的测试邮件，说明您的 Gmail SMTP 配置工作正常。</string>
+    <string name="low_battery_mail_subject">Kuri 低电量提醒</string>
+    <string name="low_battery_mail_body">备用机电量已低于 15%，请及时充电以保持验证码转发正常运行。</string>
+    <string name="error_incomplete_config">请填写发件邮箱、16 位应用专用密码和至少一个收件邮箱</string>
+
+    <string name="cd_visibility">切换密码可见性</string>
+    <string name="cd_delete">删除</string>
+    <string name="cd_retry">重试发送</string>
+</resources>
