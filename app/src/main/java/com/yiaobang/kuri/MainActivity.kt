@@ -8,11 +8,11 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.view.animation.DecelerateInterpolator
-import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.LaunchedEffect
@@ -31,7 +31,10 @@ import com.yiaobang.kuri.ui.settings.SettingsViewModel
 import com.yiaobang.kuri.ui.theme.KuriTheme
 import kotlinx.coroutines.delay
 
-class MainActivity : ComponentActivity() {
+// AppCompatActivity (not ComponentActivity): required so AppCompatDelegate
+// setApplicationLocales actually recreates the UI when the in-app language changes
+// on devices below API 33.
+class MainActivity : AppCompatActivity() {
 
     private val homeViewModel: HomeViewModel by viewModels {
         HomeViewModel.factory(application)

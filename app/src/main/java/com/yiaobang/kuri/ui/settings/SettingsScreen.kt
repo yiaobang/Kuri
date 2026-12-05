@@ -19,7 +19,6 @@ import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -300,28 +299,48 @@ private fun SafeguardsCard(
     }
 }
 
+@Suppress("DEPRECATION")
 @Composable
 private fun LanguageCard(
     languageTag: String,
     modifier: Modifier = Modifier,
     onLanguageChange: (String) -> Unit,
 ) {
+    var expanded by remember { mutableStateOf(false) }
     val options = listOf(
         stringResource(R.string.language_follow_system) to "",
         stringResource(R.string.language_zh) to "zh-CN",
         stringResource(R.string.language_ja) to "ja",
         stringResource(R.string.language_en) to "en",
     )
+    val selectedLabel = options.firstOrNull { it.second == languageTag }?.first
+        ?: options.first().first
+
     KuriCard(modifier = modifier) {
         Text(stringResource(R.string.language_title), style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
-        Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
-            options.forEach { (label, tag) ->
-                FilterChip(
-                    selected = languageTag == tag,
-                    onClick = { onLanguageChange(tag) },
-                    label = { Text(label) },
-                )
+        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
+            OutlinedTextField(
+                value = selectedLabel,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text(stringResource(R.string.language_title)) },
+                singleLine = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                modifier = Modifier
+                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
+                    .fillMaxWidth(),
+            )
+            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                options.forEach { (label, tag) ->
+                    DropdownMenuItem(
+                        text = { Text(label) },
+                        onClick = {
+                            onLanguageChange(tag)
+                            expanded = false
+                        },
+                    )
+                }
             }
         }
     }
