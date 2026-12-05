@@ -65,6 +65,8 @@
     <string name="battery_switch">残量 %1$d%% 以下でメール通知</string>
     <string name="battery_subtitle">予備機から 12 時間ごとに最大 1 回通知します</string>
     <string name="battery_percent_value">%1$d%%</string>
+    <string name="battery_test_button">低電量テストメールを送信</string>
+    <string name="battery_test_success">低電量テストメールを送信しました</string>
 
     <string name="language_title">言語</string>
     <string name="language_follow_system">システムに従う</string>

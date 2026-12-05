@@ -65,6 +65,8 @@
     <string name="battery_switch">Email me below %1$d%% battery</string>
     <string name="battery_subtitle">At most one alert every 12 hours on the spare phone</string>
     <string name="battery_percent_value">%1$d%%</string>
+    <string name="battery_test_button">Send low-battery test email</string>
+    <string name="battery_test_success">Low-battery test email sent</string>
 
     <string name="language_title">Language</string>
     <string name="language_follow_system">Follow system</string>

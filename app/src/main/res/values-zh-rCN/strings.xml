@@ -65,6 +65,8 @@
     <string name="battery_switch">电量低于 %1$d%% 时发邮件提醒</string>
     <string name="battery_subtitle">备用机每 12 小时最多提醒一次</string>
     <string name="battery_percent_value">%1$d%%</string>
+    <string name="battery_test_button">发送低电量测试邮件</string>
+    <string name="battery_test_success">低电量测试邮件已发送</string>
 
     <string name="language_title">语言</string>
     <string name="language_follow_system">跟随系统</string>

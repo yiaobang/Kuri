@@ -27,6 +27,7 @@ import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHostState
@@ -84,6 +85,7 @@ fun SettingsRoute(
         onLowBatteryChange = viewModel::onLowBatteryChange,
         onLowBatteryPercentChange = viewModel::onLowBatteryPercentChange,
         onLowBatteryPercentChangeFinished = viewModel::onLowBatteryPercentChangeFinished,
+        onSendLowBatteryTest = viewModel::sendLowBatteryTest,
         onThemeModeChange = viewModel::onThemeModeChange,
         onLanguageChange = viewModel::onLanguageChange,
         onPasswordVisibilityChange = viewModel::onPasswordVisibilityChange,
@@ -110,6 +112,7 @@ fun SettingsScreen(
     onLowBatteryChange: (Boolean) -> Unit = {},
     onLowBatteryPercentChange: (Int) -> Unit = {},
     onLowBatteryPercentChangeFinished: () -> Unit = {},
+    onSendLowBatteryTest: () -> Unit = {},
     onThemeModeChange: (ThemeMode) -> Unit = {},
     onLanguageChange: (String) -> Unit = {},
     onPasswordVisibilityChange: () -> Unit = {},
@@ -152,10 +155,12 @@ fun SettingsScreen(
                 notificationFallback = uiState.notificationFallback,
                 lowBatteryAlert = uiState.lowBatteryAlert,
                 lowBatteryPercent = uiState.lowBatteryPercent,
+                isTesting = uiState.isTesting,
                 onNotificationFallbackChange = onNotificationFallbackChange,
                 onLowBatteryChange = onLowBatteryChange,
                 onLowBatteryPercentChange = onLowBatteryPercentChange,
                 onLowBatteryPercentChangeFinished = onLowBatteryPercentChangeFinished,
+                onSendLowBatteryTest = onSendLowBatteryTest,
             )
 
             Spacer(Modifier.height(16.dp))
@@ -292,11 +297,13 @@ private fun SafeguardsCard(
     notificationFallback: Boolean,
     lowBatteryAlert: Boolean,
     lowBatteryPercent: Int,
+    isTesting: Boolean,
     modifier: Modifier = Modifier,
     onNotificationFallbackChange: (Boolean) -> Unit,
     onLowBatteryChange: (Boolean) -> Unit,
     onLowBatteryPercentChange: (Int) -> Unit,
     onLowBatteryPercentChangeFinished: () -> Unit,
+    onSendLowBatteryTest: () -> Unit,
 ) {
     KuriCard(modifier = modifier) {
         Text(stringResource(R.string.fallback_title), style = MaterialTheme.typography.titleMedium)
@@ -327,22 +334,32 @@ private fun SafeguardsCard(
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Slider(
-                    value = lowBatteryPercent.toFloat(),
-                    onValueChange = { onLowBatteryPercentChange(percentageFromSlider(it)) },
-                    onValueChangeFinished = onLowBatteryPercentChangeFinished,
-                    valueRange = Settings.MIN_LOW_BATTERY_PERCENT.toFloat()..
-                        Settings.MAX_LOW_BATTERY_PERCENT.toFloat(),
-                    steps = SLIDER_STEP_COUNT,
-                    modifier = Modifier.weight(1f),
-                )
-                Text(
-                    text = stringResource(R.string.battery_percent_value, lowBatteryPercent),
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 12.dp),
-                )
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Slider(
+                        value = lowBatteryPercent.toFloat(),
+                        onValueChange = { onLowBatteryPercentChange(percentageFromSlider(it)) },
+                        onValueChangeFinished = onLowBatteryPercentChangeFinished,
+                        valueRange = Settings.MIN_LOW_BATTERY_PERCENT.toFloat()..
+                            Settings.MAX_LOW_BATTERY_PERCENT.toFloat(),
+                        steps = SLIDER_STEP_COUNT,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Text(
+                        text = stringResource(R.string.battery_percent_value, lowBatteryPercent),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 12.dp),
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+                OutlinedButton(
+                    onClick = onSendLowBatteryTest,
+                    enabled = !isTesting,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.battery_test_button))
+                }
             }
         }
     }

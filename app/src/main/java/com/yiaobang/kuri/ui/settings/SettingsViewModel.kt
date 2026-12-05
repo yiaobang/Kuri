@@ -13,6 +13,7 @@ import com.yiaobang.kuri.data.SettingsStore
 import com.yiaobang.kuri.data.ThemeMode
 import com.yiaobang.kuri.mail.SmtpSender
 import com.yiaobang.kuri.util.LocaleManager
+import com.yiaobang.kuri.work.BatteryAlerts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -72,13 +73,21 @@ class SettingsViewModel(
 
     fun onNotificationFallbackChange(value: Boolean) = persist { copy(notificationFallback = value) }
 
-    fun onLowBatteryChange(value: Boolean) = persist { copy(lowBatteryAlert = value) }
+    fun onLowBatteryChange(value: Boolean) {
+        persist { copy(lowBatteryAlert = value) }
+        // Requirement: turning the alert on (or saving a new threshold) checks
+        // the battery immediately, so a raise that already covers the current
+        // level alerts right away instead of waiting for the next event.
+        if (value) checkBatteryNow()
+    }
 
     fun onLowBatteryPercentChange(value: Int) =
         _uiState.update { it.copy(lowBatteryPercent = value) }
 
-    fun onLowBatteryPercentChangeFinished() =
+    fun onLowBatteryPercentChangeFinished() {
         persist { copy(lowBatteryPercent = lowBatteryPercent) }
+        checkBatteryNow()
+    }
 
     fun onThemeModeChange(mode: ThemeMode) {
         AppContainer.appearanceStore.set(mode)
@@ -121,15 +130,45 @@ class SettingsViewModel(
             val result = withContext(Dispatchers.IO) {
                 runCatching { smtpSender.sendTest(settingsStore.load()) }
             }
-            _uiState.update { it.copy(isTesting = false) }
-            val app = getApplication<Application>()
-            val message = result.fold(
-                onSuccess = { app.getString(R.string.config_test_success) },
-                onFailure = { error ->
-                    app.getString(R.string.config_test_failure, error.message?.take(200).orEmpty())
-                },
-            )
-            emitSnackbar(message)
+            finishTest(result, R.string.config_test_success)
+        }
+    }
+
+    /**
+     * One-tap low-battery test: bypasses the threshold and the 12-hour
+     * cooldown and sends a real alert email containing the CURRENT battery
+     * level, purely to verify the delivery chain.
+     */
+    fun sendLowBatteryTest() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isTesting = true) }
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val settings = settingsStore.load()
+                    val level = BatteryAlerts.readState(getApplication()).level
+                    smtpSender.sendLowBattery(settings, level)
+                }
+            }
+            finishTest(result, R.string.battery_test_success)
+        }
+    }
+
+    private fun finishTest(result: Result<Unit>, successMessage: Int) {
+        _uiState.update { it.copy(isTesting = false) }
+        val app = getApplication<Application>()
+        val message = result.fold(
+            onSuccess = { app.getString(successMessage) },
+            onFailure = { error ->
+                app.getString(R.string.config_test_failure, error.message?.take(200).orEmpty())
+            },
+        )
+        emitSnackbar(message)
+    }
+
+    /** Immediate threshold re-check on the persisted settings; same rules, IO thread. */
+    private fun checkBatteryNow() {
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { BatteryAlerts.evaluateAndSubmit(getApplication()) }
         }
     }
 
@@ -162,6 +201,9 @@ class SettingsViewModel(
         forwardAll = forwardAll,
         notificationFallback = notificationFallback,
         lowBatteryAlert = lowBatteryAlert,
+        // CRITICAL: without this the slider value is never persisted (stuck
+        // at the 15% default) — the root cause of missed alerts.
+        lowBatteryPercent = lowBatteryPercent,
     )
 
     companion object {

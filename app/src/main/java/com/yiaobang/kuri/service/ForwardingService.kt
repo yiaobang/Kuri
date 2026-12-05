@@ -4,26 +4,67 @@ import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import com.yiaobang.kuri.R
+import com.yiaobang.kuri.work.BatteryAlerts
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Lightweight keep-alive foreground service, started and stopped ONLY by the
  * user toggling the master switch in the UI. No BOOT_COMPLETED, no auto start:
  * it exists purely to keep the process alive during screen-off standby so the
  * manifest-registered SMS receiver keeps firing. It does no polling and no CPU
- * work of its own.
+ * work of its own; its only passive duty is the sticky ACTION_BATTERY_CHANGED
+ * receiver for real-time low-battery alerting while the user keeps it running.
  */
 class ForwardingService : Service() {
+
+    /**
+     * Dynamically registered (never in the manifest). The sticky broadcast
+     * fires immediately on registration, so the first low-battery judgment
+     * happens the moment the service starts; afterwards every battery change
+     * triggers a lightweight check.
+     */
+    private val batteryReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action != Intent.ACTION_BATTERY_CHANGED) return
+            val state = BatteryAlerts.stateFromIntent(intent)
+            val pending = goAsync()
+            CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+                try {
+                    BatteryAlerts.evaluateAndSubmit(context, state)
+                } finally {
+                    pending.finish()
+                }
+            }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
         createChannel()
+        ContextCompat.registerReceiver(
+            this,
+            batteryReceiver,
+            IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
+    }
+
+    override fun onDestroy() {
+        runCatching { unregisterReceiver(batteryReceiver) }
+        super.onDestroy()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
