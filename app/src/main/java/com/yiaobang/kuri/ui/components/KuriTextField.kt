@@ -20,10 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.unit.dp
-import com.yiaobang.kuri.ui.theme.InputFieldDark
+import com.yiaobang.kuri.ui.theme.KuriTheme
 
 /**
- * Shared filled text field: 12dp corners, dark input surface and no underline.
+ * Shared filled text field: 12dp corners, theme-aware input surface and no underline.
  * Used by the SMTP sheet and the keyword rule editor.
  *
  * Keeps the legacy value/onValueChange contract, but is backed by the
@@ -65,6 +65,7 @@ fun KuriTextField(
         snapshotFlow { state.text }.collect { latestOnValueChange(it.toString()) }
     }
 
+    val inputFieldColor = KuriTheme.colors.inputField
     TextField(
         state = state,
         modifier = modifier,
@@ -84,10 +85,10 @@ fun KuriTextField(
         },
         shape = RoundedCornerShape(12.dp),
         colors = TextFieldDefaults.colors(
-            focusedContainerColor = InputFieldDark,
-            unfocusedContainerColor = InputFieldDark,
-            disabledContainerColor = InputFieldDark,
-            errorContainerColor = InputFieldDark,
+            focusedContainerColor = inputFieldColor,
+            unfocusedContainerColor = inputFieldColor,
+            disabledContainerColor = inputFieldColor,
+            errorContainerColor = inputFieldColor,
             focusedIndicatorColor = Color.Transparent,
             unfocusedIndicatorColor = Color.Transparent,
             disabledIndicatorColor = Color.Transparent,

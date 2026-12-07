@@ -19,6 +19,7 @@ data class KuriColors(
     val onWarning: Color,
     val warningContainer: Color,
     val onWarningContainer: Color,
+    val inputField: Color,
 )
 
 val LocalKuriColors = compositionLocalOf<KuriColors> {
@@ -41,6 +42,7 @@ private val DarkKuriColors = KuriColors(
     onWarning = IceOnWarningDark,
     warningContainer = IceWarningContainerDark,
     onWarningContainer = IceOnWarningContainerDark,
+    inputField = InputFieldDark,
 )
 
 private val LightKuriColors = KuriColors(
@@ -52,6 +54,7 @@ private val LightKuriColors = KuriColors(
     onWarning = IceOnWarningLight,
     warningContainer = IceWarningContainerLight,
     onWarningContainer = IceOnWarningContainerLight,
+    inputField = InputFieldLight,
 )
 
 private val DarkColorScheme = darkColorScheme(

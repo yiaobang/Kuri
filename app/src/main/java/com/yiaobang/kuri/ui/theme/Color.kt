@@ -25,6 +25,9 @@ val IceOutlineLight = Color(0xFFDCE6F2)
 val IceOnSurfaceLight = Color(0xFF16212E)
 val IceOnSurfaceVariantLight = Color(0xFF56677C)
 
+// Light-mode input surface: a recessed cool grey that keeps dark text legible.
+val InputFieldLight = Color(0xFFE9EFF7)
+
 val IcePrimaryLight = Color(0xFF1E6FD9)
 val IceOnPrimaryLight = Color(0xFFFFFFFF)
 val IcePrimaryContainerLight = Color(0xFFE3EFFD)
