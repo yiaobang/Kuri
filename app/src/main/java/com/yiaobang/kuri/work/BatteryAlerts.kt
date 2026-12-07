@@ -52,6 +52,13 @@ object BatteryAlerts {
      * Checks the rules and, when they all pass, submits the one-shot
      * WorkManager low-battery email. Returns true when an alert was queued.
      *
+     * The cooldown stamp is NOT written here — the delivery worker re-validates
+     * against live battery state right before sending and stamps the cooldown
+     * only after a mail actually went out. That keeps the 12h window honest:
+     * a deferred worker whose alert no longer applies (battery recovered,
+     * threshold lowered, plugged in) is silently dropped without burning the
+     * cooldown.
+     *
      * @param respectCooldown false only for the explicit user test button.
      */
     suspend fun evaluateAndSubmit(
@@ -73,7 +80,6 @@ object BatteryAlerts {
             now - AppContainer.settingsStore.lastBatteryAlertAt() < BatteryLowReceiver.COOLDOWN_MS
         ) return false
 
-        AppContainer.settingsStore.markBatteryAlert(now)
         AppContainer.workScheduler.enqueueLowBattery()
         return true
     }

@@ -1,7 +1,6 @@
 package com.yiaobang.kuri.work
 
 import android.content.Context
-import android.os.BatteryManager
 import android.os.PowerManager
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -35,10 +34,22 @@ class ForwardWorker(
         try {
             when (kind) {
                 WorkScheduler.KIND_BATTERY -> {
-                    val battery =
-                        applicationContext.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
-                    val level = battery?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY) ?: 100
-                    AppContainer.smtpSender.sendLowBattery(settings, level)
+                    // The enqueue-time judgment can be hours stale (Doze,
+                    // network constraint). Re-validate against live state so
+                    // the mail never claims "43% is below the 35% threshold":
+                    // skip when recovered, charging, disabled, or inside the
+                    // cooldown; stamp the cooldown only after a real send.
+                    val current = BatteryAlerts.readState(applicationContext)
+                    val cooldownOk = System.currentTimeMillis() -
+                        AppContainer.settingsStore.lastBatteryAlertAt() >=
+                        BatteryLowReceiver.COOLDOWN_MS
+                    val stillLow = settings.enabled && settings.lowBatteryAlert &&
+                        !current.charging && current.level > 0 &&
+                        current.level <= settings.lowBatteryPercent && cooldownOk
+                    if (stillLow) {
+                        AppContainer.smtpSender.sendLowBattery(settings, current.level)
+                        AppContainer.settingsStore.markBatteryAlert(System.currentTimeMillis())
+                    }
                 }
                 else -> {
                     val log = AppContainer.logStore.find(logId)
