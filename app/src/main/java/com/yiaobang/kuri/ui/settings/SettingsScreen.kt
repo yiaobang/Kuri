@@ -43,7 +43,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.SheetValue
+import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,8 +59,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -69,6 +69,7 @@ import com.yiaobang.kuri.data.ThemeMode
 import com.yiaobang.kuri.ui.components.KuriCard
 import com.yiaobang.kuri.ui.components.KuriTextField
 import com.yiaobang.kuri.ui.components.KeywordSection
+import com.yiaobang.kuri.ui.components.PasswordObfuscation
 import com.yiaobang.kuri.ui.theme.IceHairlineBorder
 import com.yiaobang.kuri.ui.theme.KuriTheme as AppTheme
 
@@ -107,6 +108,7 @@ fun SettingsRoute(
     )
 }
 
+// rememberBottomSheetState (used below) is still experimental.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -184,7 +186,11 @@ fun SettingsScreen(
     if (showSmtpSheet) {
         ModalBottomSheet(
             onDismissRequest = { showSmtpSheet = false },
-            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            sheetState = rememberBottomSheetState(
+                initialValue = SheetValue.Hidden,
+                // skipPartiallyExpanded equivalent: only Hidden and Expanded anchors.
+                enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
+            ),
         ) {
             SmtpSheetContent(
                 uiState = uiState,
@@ -278,7 +284,6 @@ private fun maskEmail(email: String): String {
 private fun recipientCount(text: String): Int =
     text.split(Regex("[,\\n;]")).count { it.contains('@') }
 
-@Suppress("DEPRECATION") // PasswordVisualTransformation is required by the password-field spec.
 @Composable
 private fun SmtpSheetContent(
     uiState: SettingsUiState,
@@ -342,11 +347,7 @@ private fun SmtpSheetContent(
             label = { Text(stringResource(R.string.config_password_label)) },
             placeholder = { Text(stringResource(R.string.config_password_placeholder)) },
             singleLine = true,
-            visualTransformation = if (uiState.passwordVisible) {
-                VisualTransformation.None
-            } else {
-                PasswordVisualTransformation()
-            },
+            outputTransformation = if (uiState.passwordVisible) null else PasswordObfuscation,
             trailingIcon = {
                 IconButton(onClick = onPasswordVisibilityChange) {
                     Icon(
@@ -447,14 +448,21 @@ private fun SafeguardsCard(
         ) {
             Column {
                 Spacer(Modifier.height(12.dp))
+                val sliderState = rememberSliderState(
+                    value = lowBatteryPercent.toFloat(),
+                    steps = SLIDER_STEP_COUNT,
+                    trackRange = Settings.MIN_LOW_BATTERY_PERCENT.toFloat()..
+                        Settings.MAX_LOW_BATTERY_PERCENT.toFloat(),
+                )
+                // The hoisted value stays authoritative; pushing it back every
+                // recomposition mirrors what the deprecated value-based
+                // overload did internally, so dragging still feels identical.
+                sliderState.value = lowBatteryPercent.toFloat()
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Slider(
-                        value = lowBatteryPercent.toFloat(),
+                        state = sliderState,
                         onValueChange = { onLowBatteryPercentChange(percentageFromSlider(it)) },
                         onValueChangeFinished = onLowBatteryPercentChangeFinished,
-                        valueRange = Settings.MIN_LOW_BATTERY_PERCENT.toFloat()..
-                            Settings.MAX_LOW_BATTERY_PERCENT.toFloat(),
-                        steps = SLIDER_STEP_COUNT,
                         modifier = Modifier.weight(1f),
                     )
                     Text(
