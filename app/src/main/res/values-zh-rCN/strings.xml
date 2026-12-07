@@ -8,11 +8,14 @@
 
     <string name="home_status_running">转发服务运行中</string>
     <string name="home_status_paused">转发已暂停</string>
+    <string name="home_status_listening">监听中</string>
+    <string name="home_status_stopped">已暂停</string>
     <string name="home_channel_label">发件通道</string>
     <string name="home_total">累计转发</string>
     <string name="home_today">今日</string>
     <string name="home_recent">最近转发</string>
     <string name="home_env_ready">环境就绪 · Kuri 已准备好</string>
+    <string name="home_env_ready_short">环境自检已通过</string>
     <string name="home_empty_title">暂无转发记录</string>
     <string name="home_empty_subtitle">命中规则的短信会显示在这里</string>
 
@@ -48,6 +51,10 @@
     <string name="config_test_failure">发送失败：%1$s</string>
     <string name="config_save">保存配置</string>
     <string name="config_saved">配置已保存</string>
+    <string name="config_edit">编辑</string>
+    <string name="config_collapse">收起</string>
+    <string name="config_not_configured">发件邮箱未配置 · 点击设置</string>
+    <string name="config_recipient_count">%1$d 个收件邮箱</string>
 
     <string name="keyword_title">关键词规则</string>
     <string name="keyword_forward_all">转发全部短信（不过滤）</string>
@@ -74,7 +81,8 @@
     <string name="language_ja">日本語</string>
     <string name="language_en">English</string>
 
-    <string name="theme_title">外观主题</string>
+    <string name="appearance_general_title">外观与常规</string>
+    <string name="theme_title">主题</string>
     <string name="theme_follow_system">跟随系统</string>
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>

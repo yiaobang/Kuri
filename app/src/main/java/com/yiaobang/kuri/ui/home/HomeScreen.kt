@@ -1,8 +1,10 @@
 package com.yiaobang.kuri.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -10,10 +12,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Icon
@@ -25,9 +29,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -39,7 +45,10 @@ import com.yiaobang.kuri.data.MailProvider
 import com.yiaobang.kuri.ui.components.HomeLogItem
 import com.yiaobang.kuri.ui.components.KuriCard
 import com.yiaobang.kuri.ui.components.StatusRow
+import com.yiaobang.kuri.ui.theme.IceAccent
+import com.yiaobang.kuri.ui.theme.IceHairlineBorder
 import com.yiaobang.kuri.ui.theme.KuriTheme
+import com.yiaobang.kuri.ui.theme.StatisticNumbers
 
 @Composable
 fun HomeRoute(
@@ -82,52 +91,52 @@ fun HomeScreen(
         modifier = modifier.fillMaxSize(),
         contentAlignment = Alignment.TopCenter,
     ) {
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .widthIn(max = 640.dp)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .fillMaxWidth(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            ServiceControlCard(
-                enabled = uiState.enabled,
-                provider = uiState.provider,
-                totalSent = uiState.totalSent,
-                todaySent = uiState.todaySent,
-                onEnabledChange = onEnabledChange,
-            )
-
-            Spacer(Modifier.height(12.dp))
-            EnvironmentStatus(
-                uiState = uiState,
-                onRequestSmsPermission = onRequestSmsPermission,
-                onRequestPhonePermission = onRequestPhonePermission,
-                onOpenBatterySettings = onOpenBatterySettings,
-            )
-
-            Spacer(Modifier.height(20.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(R.string.home_recent),
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.weight(1f),
+            item {
+                ServiceControlCard(
+                    enabled = uiState.enabled,
+                    provider = uiState.provider,
+                    totalSent = uiState.totalSent,
+                    todaySent = uiState.todaySent,
+                    onEnabledChange = onEnabledChange,
                 )
-                if (uiState.logs.isNotEmpty()) {
-                    TextButton(onClick = onClear) {
-                        Text(stringResource(R.string.log_clear))
+            }
+            item {
+                EnvironmentStatus(
+                    uiState = uiState,
+                    onRequestSmsPermission = onRequestSmsPermission,
+                    onRequestPhonePermission = onRequestPhonePermission,
+                    onOpenBatterySettings = onOpenBatterySettings,
+                )
+            }
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.home_recent),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (uiState.logs.isNotEmpty()) {
+                        TextButton(onClick = onClear) {
+                            Text(stringResource(R.string.log_clear))
+                        }
                     }
                 }
             }
-            Spacer(Modifier.height(4.dp))
-
             if (uiState.logs.isEmpty()) {
-                EmptyForwardState()
+                item { EmptyForwardState() }
             } else {
-                uiState.logs.forEach { log ->
-                    key(log.id) {
-                        HomeLogItem(log = log, onRetry = onRetry)
-                        Spacer(Modifier.height(10.dp))
-                    }
+                items(items = uiState.logs, key = { it.id }) { log ->
+                    HomeLogItem(log = log, onRetry = onRetry)
                 }
             }
         }
@@ -143,17 +152,40 @@ private fun ServiceControlCard(
     modifier: Modifier = Modifier,
     onEnabledChange: (Boolean) -> Unit,
 ) {
-    val badgeBackground = if (enabled) {
-        MaterialTheme.colorScheme.primaryContainer
+    // Running: ice-blue → deep-teal gradient. Paused: soft cool gray-blue.
+    val containerBrush = if (enabled) {
+        Brush.linearGradient(listOf(IceAccent, Color(0xFF0E7490)))
+    } else {
+        null
+    }
+    val containerColor = if (enabled) {
+        Color.Transparent
     } else {
         MaterialTheme.colorScheme.surfaceVariant
     }
+    val contentColor = if (enabled) {
+        Color(0xFF062033)
+    } else {
+        MaterialTheme.colorScheme.onSurface
+    }
+    val badgeBackground = if (enabled) {
+        Color.White.copy(alpha = 0.85f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHighest
+    }
     val badgeForeground = if (enabled) {
-        MaterialTheme.colorScheme.primary
+        Color(0xFF0E7490)
     } else {
         MaterialTheme.colorScheme.onSurfaceVariant
     }
-    KuriCard(modifier = modifier) {
+
+    KuriCard(
+        modifier = modifier,
+        containerColor = containerColor,
+        containerBrush = containerBrush,
+        contentColor = contentColor,
+        borderColor = IceHairlineBorder,
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
@@ -181,24 +213,61 @@ private fun ServiceControlCard(
                 Text(
                     text = "${stringResource(R.string.home_channel_label)}: ${providerLabel(provider)}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = contentColor.copy(alpha = 0.75f),
                 )
             }
             Switch(checked = enabled, onCheckedChange = onEnabledChange)
         }
 
         Spacer(Modifier.height(16.dp))
-        Row {
-            StatValue(stringResource(R.string.home_total), totalSent.toString(), Modifier.weight(1f))
-            StatValue(stringResource(R.string.home_today), todaySent.toString(), Modifier.weight(1f))
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(
+                    if (enabled) Color.White.copy(alpha = 0.14f)
+                    else MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            StatValue(
+                label = stringResource(R.string.home_total),
+                value = totalSent.toString(),
+                modifier = Modifier.weight(1f),
+                contentColor = contentColor,
+            )
+            Spacer(
+                Modifier
+                    .width(1.dp)
+                    .height(44.dp)
+                    .background(IceHairlineBorder),
+            )
+            StatValue(
+                label = stringResource(R.string.home_today),
+                value = todaySent.toString(),
+                modifier = Modifier.weight(1f),
+                contentColor = contentColor,
+            )
         }
     }
 }
 
 @Composable
-private fun StatValue(label: String, value: String, modifier: Modifier = Modifier) {
-    Column(modifier = modifier) {
-        Text(text = value, style = MaterialTheme.typography.headlineSmall)
+private fun StatValue(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    contentColor: Color,
+) {
+    Column(
+        modifier = modifier.padding(vertical = 10.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            text = value,
+            style = StatisticNumbers,
+            color = contentColor,
+        )
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
@@ -216,19 +285,25 @@ private fun EnvironmentStatus(
     onOpenBatterySettings: () -> Unit,
 ) {
     if (uiState.allReady) {
-        KuriCard(modifier = modifier, contentPadding = 12.dp) {
+        KuriCard(
+            modifier = modifier,
+            contentPadding = 12.dp,
+            containerColor = KuriTheme.colors.successContainer,
+            contentColor = KuriTheme.colors.onSuccessContainer,
+            borderColor = KuriTheme.colors.success.copy(alpha = 0.35f),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
                     Icons.Filled.CheckCircle,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = KuriTheme.colors.success,
                     modifier = Modifier.size(20.dp),
                 )
                 Spacer(Modifier.size(8.dp))
                 Text(
-                    text = stringResource(R.string.home_env_ready),
+                    text = stringResource(R.string.home_env_ready_short),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = KuriTheme.colors.onSuccessContainer,
                 )
             }
         }
@@ -271,7 +346,7 @@ private fun EmptyForwardState(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 48.dp),
+            .padding(vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(

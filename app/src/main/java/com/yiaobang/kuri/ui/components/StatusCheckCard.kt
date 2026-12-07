@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.yiaobang.kuri.R
+import com.yiaobang.kuri.ui.theme.KuriTheme
 
 @Composable
 fun StatusCheckCard(
@@ -70,9 +71,9 @@ fun StatusRow(
 private fun StatusIcon(ok: Boolean, modifier: Modifier = Modifier) {
     val glyph: ImageVector = if (ok) Icons.Filled.CheckCircle else Icons.Filled.Warning
     val tint = if (ok) {
-        MaterialTheme.colorScheme.primary
+        KuriTheme.colors.success
     } else {
-        MaterialTheme.colorScheme.error
+        KuriTheme.colors.warning
     }
     Icon(
         imageVector = glyph,

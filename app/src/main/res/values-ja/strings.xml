@@ -8,11 +8,14 @@
 
     <string name="home_status_running">転送サービスは動作中</string>
     <string name="home_status_paused">転送は一時停止中</string>
+    <string name="home_status_listening">監視中</string>
+    <string name="home_status_stopped">一時停止</string>
     <string name="home_channel_label">送信元サービス</string>
     <string name="home_total">累計転送</string>
     <string name="home_today">今日</string>
     <string name="home_recent">最近の転送</string>
     <string name="home_env_ready">すべて正常 · Kuri は利用可能です</string>
+    <string name="home_env_ready_short">チェック完了</string>
     <string name="home_empty_title">転送履歴はまだありません</string>
     <string name="home_empty_subtitle">条件に一致した SMS がここに表示されます</string>
 
@@ -48,6 +51,10 @@
     <string name="config_test_failure">送信失敗：%1$s</string>
     <string name="config_save">設定を保存</string>
     <string name="config_saved">設定を保存しました</string>
+    <string name="config_edit">編集</string>
+    <string name="config_collapse">折りたたむ</string>
+    <string name="config_not_configured">送信元メール未設定 · タップして設定</string>
+    <string name="config_recipient_count">宛先 %1$d 件</string>
 
     <string name="keyword_title">キーワード規則</string>
     <string name="keyword_forward_all">すべての SMS を転送（絞り込みなし）</string>
@@ -74,6 +81,7 @@
     <string name="language_ja">日本語</string>
     <string name="language_en">English</string>
 
+    <string name="appearance_general_title">外観と一般</string>
     <string name="theme_title">テーマ</string>
     <string name="theme_follow_system">システムに従う</string>
     <string name="theme_light">ライト</string>

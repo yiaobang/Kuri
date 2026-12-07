@@ -5,8 +5,11 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,24 +19,31 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExposedDropdownMenu
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,9 +66,11 @@ import com.yiaobang.kuri.R
 import com.yiaobang.kuri.data.MailProvider
 import com.yiaobang.kuri.data.Settings
 import com.yiaobang.kuri.data.ThemeMode
-import com.yiaobang.kuri.ui.components.KeywordSection
 import com.yiaobang.kuri.ui.components.KuriCard
-import com.yiaobang.kuri.ui.theme.KuriTheme
+import com.yiaobang.kuri.ui.components.KuriTextField
+import com.yiaobang.kuri.ui.components.KeywordSection
+import com.yiaobang.kuri.ui.theme.IceHairlineBorder
+import com.yiaobang.kuri.ui.theme.KuriTheme as AppTheme
 
 @Composable
 fun SettingsRoute(
@@ -95,7 +107,7 @@ fun SettingsRoute(
     )
 }
 
-@Suppress("DEPRECATION") // PasswordVisualTransformation is required by the password-field spec.
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     uiState: SettingsUiState,
@@ -120,6 +132,8 @@ fun SettingsScreen(
     onSave: () -> Unit = {},
     onSendTest: () -> Unit = {},
 ) {
+    var showSmtpSheet by rememberSaveable { mutableStateOf(false) }
+
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier
@@ -128,16 +142,9 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
         ) {
-            SmtpCard(
+            SmtpSummaryCard(
                 uiState = uiState,
-                onProviderChange = onProviderChange,
-                onSenderChange = onSenderChange,
-                onPasswordChange = onPasswordChange,
-                onRecipientsChange = onRecipientsChange,
-                onPasswordVisibilityChange = onPasswordVisibilityChange,
-                onUseSenderAsRecipient = onUseSenderAsRecipient,
-                onSave = onSave,
-                onSendTest = onSendTest,
+                onClick = { showSmtpSheet = true },
             )
 
             Spacer(Modifier.height(16.dp))
@@ -164,18 +171,116 @@ fun SettingsScreen(
             )
 
             Spacer(Modifier.height(16.dp))
-            LanguageCard(languageTag = uiState.languageTag, onLanguageChange = onLanguageChange)
+            AppearanceCard(
+                themeMode = uiState.themeMode,
+                languageTag = uiState.languageTag,
+                onThemeModeChange = onThemeModeChange,
+                onLanguageChange = onLanguageChange,
+            )
+            Spacer(Modifier.height(16.dp))
+        }
+    }
 
-            Spacer(Modifier.height(16.dp))
-            ThemeCard(themeMode = uiState.themeMode, onThemeModeChange = onThemeModeChange)
-            Spacer(Modifier.height(16.dp))
+    if (showSmtpSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showSmtpSheet = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        ) {
+            SmtpSheetContent(
+                uiState = uiState,
+                onProviderChange = onProviderChange,
+                onSenderChange = onSenderChange,
+                onPasswordChange = onPasswordChange,
+                onRecipientsChange = onRecipientsChange,
+                onPasswordVisibilityChange = onPasswordVisibilityChange,
+                onUseSenderAsRecipient = onUseSenderAsRecipient,
+                onSave = {
+                    onSave()
+                    showSmtpSheet = false
+                },
+                onSendTest = onSendTest,
+            )
         }
     }
 }
 
-@Suppress("DEPRECATION")
 @Composable
-private fun SmtpCard(
+private fun SmtpSummaryCard(
+    uiState: SettingsUiState,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    KuriCard(modifier = modifier.clickable(onClick = onClick)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Surface(
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+            ) {
+                Icon(
+                    Icons.Filled.Email,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(40.dp)
+                        .padding(10.dp),
+                )
+            }
+            Spacer(Modifier.size(14.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.config_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                if (uiState.configComplete) {
+                    Text(
+                        text = maskEmail(uiState.senderEmail),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = stringResource(
+                            R.string.config_recipient_count,
+                            recipientCount(uiState.recipientsText),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.config_not_configured),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AppTheme.colors.warning,
+                    )
+                }
+            }
+            Spacer(Modifier.size(8.dp))
+            Icon(
+                Icons.Filled.ArrowDropDown,
+                contentDescription = stringResource(R.string.config_edit),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+    }
+}
+
+/** Presentation-only masking; never persisted or sent anywhere. */
+private fun maskEmail(email: String): String {
+    val value = email.trim()
+    val at = value.indexOf('@')
+    if (at <= 0) return value
+    val name = value.substring(0, at)
+    val visible = name.take(2)
+    return "$visible***${value.substring(at)}"
+}
+
+/** Presentation-only count of recipient addresses in the draft text. */
+private fun recipientCount(text: String): Int =
+    text.split(Regex("[,\\n;]")).count { it.contains('@') }
+
+@Suppress("DEPRECATION") // PasswordVisualTransformation is required by the password-field spec.
+@Composable
+private fun SmtpSheetContent(
     uiState: SettingsUiState,
     modifier: Modifier = Modifier,
     onProviderChange: (MailProvider) -> Unit,
@@ -187,40 +292,40 @@ private fun SmtpCard(
     onSave: () -> Unit,
     onSendTest: () -> Unit,
 ) {
-    var expanded by remember { mutableStateOf(false) }
     val providers = MailProvider.entries.toList()
-    val providerLabel = providerName(uiState.provider)
-
-    KuriCard(modifier = modifier) {
-        Text(stringResource(R.string.config_title), style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(12.dp))
-
-        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-            OutlinedTextField(
-                value = providerLabel,
-                onValueChange = {},
-                readOnly = true,
-                label = { Text(stringResource(R.string.config_provider_label)) },
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                modifier = Modifier
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    .fillMaxWidth(),
-            )
-            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                providers.forEach { provider ->
-                    DropdownMenuItem(
-                        text = { Text(providerName(provider)) },
-                        onClick = {
-                            onProviderChange(provider)
-                            expanded = false
-                        },
-                    )
-                }
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(bottom = 28.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.config_title),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        Spacer(Modifier.height(16.dp))
+        Text(
+            text = stringResource(R.string.config_provider_label),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Spacer(Modifier.height(8.dp))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            providers.forEach { provider ->
+                FilterChip(
+                    selected = provider == uiState.provider,
+                    onClick = { onProviderChange(provider) },
+                    label = { Text(providerName(provider)) },
+                )
             }
         }
+        Spacer(Modifier.height(16.dp))
 
-        Spacer(Modifier.height(12.dp))
-        OutlinedTextField(
+        KuriTextField(
             value = uiState.senderEmail,
             onValueChange = onSenderChange,
             label = { Text(stringResource(R.string.config_sender_label)) },
@@ -229,13 +334,9 @@ private fun SmtpCard(
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(
-            text = stringResource(R.string.config_app_password_help),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
 
-        OutlinedTextField(
+        KuriTextField(
             value = uiState.appPassword,
             onValueChange = onPasswordChange,
             label = { Text(stringResource(R.string.config_password_label)) },
@@ -259,15 +360,25 @@ private fun SmtpCard(
                 }
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+            supportingText = {
+                Column {
+                    Text(
+                        text = stringResource(R.string.config_app_password_help),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = stringResource(R.string.config_password_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(
-            text = stringResource(R.string.config_password_hint),
-            style = MaterialTheme.typography.bodySmall,
-        )
-        Spacer(Modifier.height(8.dp))
+        Spacer(Modifier.height(12.dp))
 
-        OutlinedTextField(
+        KuriTextField(
             value = uiState.recipientsText,
             onValueChange = onRecipientsChange,
             label = { Text(stringResource(R.string.config_recipients_label)) },
@@ -280,14 +391,20 @@ private fun SmtpCard(
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Button(onClick = onSendTest, enabled = uiState.configComplete && !uiState.isTesting) {
-                Text(
-                    if (uiState.isTesting) stringResource(R.string.config_testing)
-                    else stringResource(R.string.config_test_mail)
-                )
+            Button(onClick = onSave, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.config_save))
             }
             Spacer(Modifier.size(8.dp))
-            TextButton(onClick = onSave) { Text(stringResource(R.string.config_save)) }
+            OutlinedButton(
+                onClick = onSendTest,
+                enabled = uiState.configComplete && !uiState.isTesting,
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(
+                    if (uiState.isTesting) stringResource(R.string.config_testing)
+                    else stringResource(R.string.config_test_mail),
+                )
+            }
         }
     }
 }
@@ -306,35 +423,30 @@ private fun SafeguardsCard(
     onSendLowBatteryTest: () -> Unit,
 ) {
     KuriCard(modifier = modifier) {
-        Text(stringResource(R.string.fallback_title), style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.fallback_switch), style = MaterialTheme.typography.titleSmall)
-                Text(stringResource(R.string.fallback_subtitle), style = MaterialTheme.typography.bodySmall)
-            }
-            Switch(checked = notificationFallback, onCheckedChange = onNotificationFallbackChange)
-        }
-        Spacer(Modifier.height(16.dp))
-        Text(stringResource(R.string.battery_title), style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(8.dp))
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    stringResource(R.string.battery_switch, lowBatteryPercent),
-                    style = MaterialTheme.typography.titleSmall,
-                )
-                Text(stringResource(R.string.battery_subtitle), style = MaterialTheme.typography.bodySmall)
-            }
-            Switch(checked = lowBatteryAlert, onCheckedChange = onLowBatteryChange)
-        }
-        // Smoothly reveal the threshold slider only while the alert is enabled.
+        ToggleRow(
+            title = stringResource(R.string.fallback_switch),
+            subtitle = stringResource(R.string.fallback_subtitle),
+            checked = notificationFallback,
+            onCheckedChange = onNotificationFallbackChange,
+        )
+        HorizontalDivider(
+            color = IceHairlineBorder,
+            thickness = 1.dp,
+            modifier = Modifier.padding(vertical = 12.dp),
+        )
+        ToggleRow(
+            title = stringResource(R.string.battery_switch, lowBatteryPercent),
+            subtitle = stringResource(R.string.battery_subtitle),
+            checked = lowBatteryAlert,
+            onCheckedChange = onLowBatteryChange,
+        )
         AnimatedVisibility(
             visible = lowBatteryAlert,
             enter = fadeIn() + expandVertically(),
             exit = fadeOut() + shrinkVertically(),
         ) {
             Column {
+                Spacer(Modifier.height(12.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Slider(
                         value = lowBatteryPercent.toFloat(),
@@ -365,6 +477,27 @@ private fun SafeguardsCard(
     }
 }
 
+@Composable
+private fun ToggleRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    modifier: Modifier = Modifier,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
 /** 10..50 in 5% increments: 7 intermediate ticks between the two endpoints. */
 private const val SLIDER_STEP_COUNT = 7
 
@@ -374,90 +507,93 @@ private fun percentageFromSlider(value: Float): Int =
         .coerceAtLeast(Settings.MIN_LOW_BATTERY_PERCENT)
         .coerceAtMost(Settings.MAX_LOW_BATTERY_PERCENT)
 
-@Suppress("DEPRECATION")
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ThemeCard(
+private fun AppearanceCard(
     themeMode: ThemeMode,
+    languageTag: String,
     modifier: Modifier = Modifier,
     onThemeModeChange: (ThemeMode) -> Unit,
+    onLanguageChange: (String) -> Unit,
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    val options = listOf(
-        stringResource(R.string.theme_follow_system) to ThemeMode.SYSTEM,
-        stringResource(R.string.theme_light) to ThemeMode.LIGHT,
-        stringResource(R.string.theme_dark) to ThemeMode.DARK,
+    val themeOptions = listOf(
+        ThemeMode.SYSTEM to stringResource(R.string.theme_follow_system),
+        ThemeMode.LIGHT to stringResource(R.string.theme_light),
+        ThemeMode.DARK to stringResource(R.string.theme_dark),
     )
-    val selectedLabel = options.firstOrNull { it.second == themeMode }?.first
-        ?: options.first().first
+    val languageOptions = listOf(
+        "" to stringResource(R.string.language_follow_system),
+        "zh-CN" to stringResource(R.string.language_zh),
+        "ja" to stringResource(R.string.language_ja),
+        "en" to stringResource(R.string.language_en),
+    )
+    val themeLabel = themeOptions.first { it.first == themeMode }.second
+    val languageLabel = languageOptions.firstOrNull { it.first == languageTag }?.second
+        ?: languageOptions.first().second
 
     KuriCard(modifier = modifier) {
-        Text(stringResource(R.string.theme_title), style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(8.dp))
-        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-            OutlinedTextField(
-                value = selectedLabel,
-                onValueChange = {},
-                readOnly = true,
-                label = { Text(stringResource(R.string.theme_title)) },
-                singleLine = true,
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                modifier = Modifier
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    .fillMaxWidth(),
-            )
-            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                options.forEach { (label, mode) ->
-                    DropdownMenuItem(
-                        text = { Text(label) },
-                        onClick = {
-                            onThemeModeChange(mode)
-                            expanded = false
-                        },
-                    )
-                }
-            }
-        }
+        Text(
+            text = stringResource(R.string.appearance_general_title),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Spacer(Modifier.height(16.dp))
+        ValueSelectorRow(
+            label = stringResource(R.string.theme_title),
+            currentValue = themeLabel,
+            options = themeOptions,
+            onSelect = onThemeModeChange,
+        )
+        HorizontalDivider(
+            color = IceHairlineBorder,
+            thickness = 1.dp,
+            modifier = Modifier.padding(vertical = 12.dp),
+        )
+        ValueSelectorRow(
+            label = stringResource(R.string.language_title),
+            currentValue = languageLabel,
+            options = languageOptions,
+            onSelect = onLanguageChange,
+        )
     }
 }
 
-@Suppress("DEPRECATION")
 @Composable
-private fun LanguageCard(
-    languageTag: String,
+private fun <T> ValueSelectorRow(
+    label: String,
+    currentValue: String,
+    options: List<Pair<T, String>>,
     modifier: Modifier = Modifier,
-    onLanguageChange: (String) -> Unit,
+    onSelect: (T) -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    val options = listOf(
-        stringResource(R.string.language_follow_system) to "",
-        stringResource(R.string.language_zh) to "zh-CN",
-        stringResource(R.string.language_ja) to "ja",
-        stringResource(R.string.language_en) to "en",
-    )
-    val selectedLabel = options.firstOrNull { it.second == languageTag }?.first
-        ?: options.first().first
-
-    KuriCard(modifier = modifier) {
-        Text(stringResource(R.string.language_title), style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(8.dp))
-        ExposedDropdownMenuBox(expanded = expanded, onExpandedChange = { expanded = it }) {
-            OutlinedTextField(
-                value = selectedLabel,
-                onValueChange = {},
-                readOnly = true,
-                label = { Text(stringResource(R.string.language_title)) },
-                singleLine = true,
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
-                modifier = Modifier
-                    .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable)
-                    .fillMaxWidth(),
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.weight(1f),
+        )
+        Box {
+            FilterChip(
+                selected = true,
+                onClick = { expanded = true },
+                label = { Text(currentValue, maxLines = 1) },
+                trailingIcon = {
+                    Icon(
+                        Icons.Filled.ArrowDropDown,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                },
             )
-            ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                options.forEach { (label, tag) ->
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+            ) {
+                options.forEach { (value, text) ->
                     DropdownMenuItem(
-                        text = { Text(label) },
+                        text = { Text(text) },
                         onClick = {
-                            onLanguageChange(tag)
+                            onSelect(value)
                             expanded = false
                         },
                     )
@@ -479,7 +615,7 @@ private fun providerName(provider: MailProvider): String = stringResource(
 @Preview(showBackground = true)
 @Composable
 private fun SettingsScreenPreview() {
-    KuriTheme {
+    AppTheme {
         SettingsScreen(
             uiState = SettingsUiState(
                 enabled = true,

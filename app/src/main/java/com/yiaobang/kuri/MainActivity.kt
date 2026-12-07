@@ -2,6 +2,7 @@ package com.yiaobang.kuri
 
 import android.Manifest
 import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -14,27 +15,22 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.animation.Crossfade
-import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.core.animation.doOnEnd
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import androidx.core.splashscreen.SplashScreenViewProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yiaobang.kuri.data.ThemeMode
 import com.yiaobang.kuri.ui.KuriApp
-import com.yiaobang.kuri.ui.brand.BrandIntro
 import com.yiaobang.kuri.ui.home.HomeViewModel
 import com.yiaobang.kuri.ui.settings.SettingsViewModel
 import com.yiaobang.kuri.ui.theme.KuriTheme
-import kotlinx.coroutines.delay
 
 // AppCompatActivity (not ComponentActivity): required so AppCompatDelegate
 // setApplicationLocales actually recreates the UI when the in-app language changes
@@ -57,11 +53,21 @@ class MainActivity : AppCompatActivity() {
     ) { homeViewModel.refresh() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        // Stage 1: native SplashScreen; dismiss with a smooth fade into the Compose intro.
+        // Native splash stays up until the async container init publishes ready;
+        // no artificial delay and no second in-app intro screen.
         val splashScreen = installSplashScreen()
-        splashScreen.setOnExitAnimationListener { provider: SplashScreenViewProvider ->
-            ObjectAnimator.ofFloat(provider.view, View.ALPHA, 1f, 0f).apply {
-                duration = 200
+        splashScreen.setKeepOnScreenCondition { !AppContainer.ready.value }
+        splashScreen.setOnExitAnimationListener { provider ->
+            val icon = provider.iconView
+            icon.pivotX = icon.width / 2f
+            icon.pivotY = icon.height / 2f
+            ObjectAnimator.ofPropertyValuesHolder(
+                icon,
+                PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.12f),
+                PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.12f),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0f),
+            ).apply {
+                duration = 250L
                 interpolator = DecelerateInterpolator()
                 doOnEnd { provider.remove() }
                 start()
@@ -89,48 +95,41 @@ class MainActivity : AppCompatActivity() {
                 onDispose { }
             }
             KuriTheme(darkTheme = darkTheme) {
+                // ViewModel factories touch AppContainer stores, so keep Compose
+                // from creating them until init publishes ready. The native
+                // splash still covers this frame; nothing is shown in between.
                 val ready by AppContainer.ready.collectAsStateWithLifecycle()
-                var introDone by remember { mutableStateOf(false) }
-                LaunchedEffect(Unit) {
-                    delay(600)
-                    introDone = true
-                }
-                // Stage 2: brand intro runs in parallel with the async config load,
-                // then cross-fades into the main UI once both are finished.
-                val showIntro = !ready || !introDone
-                Crossfade(
-                    targetState = showIntro,
-                    animationSpec = tween(durationMillis = 300),
-                    label = "introGate",
-                ) { intro ->
-                    if (intro) {
-                        BrandIntro()
-                    } else {
-                        KuriApp(
-                            homeViewModel = homeViewModel,
-                            settingsViewModel = settingsViewModel,
-                            onRequestSmsPermission = {
-                                requestSmsPermissions.launch(
-                                    arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS)
-                                )
-                            },
-                            onRequestPhonePermission = {
-                                requestPhonePermission.launch(Manifest.permission.READ_PHONE_STATE)
-                            },
-                            onOpenBatterySettings = {
-                                try {
-                                    startActivity(
-                                        Intent(
-                                            Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                                            Uri.parse("package:$packageName"),
-                                        )
+                if (ready) {
+                    KuriApp(
+                        homeViewModel = homeViewModel,
+                        settingsViewModel = settingsViewModel,
+                        onRequestSmsPermission = {
+                            requestSmsPermissions.launch(
+                                arrayOf(Manifest.permission.RECEIVE_SMS, Manifest.permission.READ_SMS)
+                            )
+                        },
+                        onRequestPhonePermission = {
+                            requestPhonePermission.launch(Manifest.permission.READ_PHONE_STATE)
+                        },
+                        onOpenBatterySettings = {
+                            try {
+                                startActivity(
+                                    Intent(
+                                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                        Uri.parse("package:$packageName"),
                                     )
-                                } catch (_: Exception) {
-                                    // Device does not offer this settings screen.
-                                }
-                            },
-                        )
-                    }
+                                )
+                            } catch (_: Exception) {
+                                // Device does not offer this settings screen.
+                            }
+                        },
+                    )
+                } else {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.background),
+                    )
                 }
             }
         }

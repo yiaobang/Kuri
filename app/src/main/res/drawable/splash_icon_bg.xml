@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Brand-blue disc behind the white Kuri cat so the icon stays
-     high-contrast on the light/dark splash backgrounds. -->
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="oval">
-    <solid android:color="#1E6FD9" />
-</shape>

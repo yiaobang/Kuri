@@ -8,11 +8,14 @@
 
     <string name="home_status_running">Forwarding service is running</string>
     <string name="home_status_paused">Forwarding is paused</string>
+    <string name="home_status_listening">Listening</string>
+    <string name="home_status_stopped">Paused</string>
     <string name="home_channel_label">Sending via</string>
     <string name="home_total">Total forwarded</string>
     <string name="home_today">Today</string>
     <string name="home_recent">Recent forwards</string>
     <string name="home_env_ready">All checks passed · Kuri is ready</string>
+    <string name="home_env_ready_short">Checks passed</string>
     <string name="home_empty_title">No forwards yet</string>
     <string name="home_empty_subtitle">Messages matching your rules will appear here</string>
 
@@ -48,6 +51,10 @@
     <string name="config_test_failure">Failed: %1$s</string>
     <string name="config_save">Save configuration</string>
     <string name="config_saved">Configuration saved</string>
+    <string name="config_edit">Edit</string>
+    <string name="config_collapse">Collapse</string>
+    <string name="config_not_configured">Sender email not set · Tap to configure</string>
+    <string name="config_recipient_count">%1$d recipient(s)</string>
 
     <string name="keyword_title">Keyword rules</string>
     <string name="keyword_forward_all">Forward all messages (no filtering)</string>
@@ -74,7 +81,8 @@
     <string name="language_ja">日本語</string>
     <string name="language_en">English</string>
 
-    <string name="theme_title">Appearance</string>
+    <string name="appearance_general_title">Appearance &amp; general</string>
+    <string name="theme_title">Theme</string>
     <string name="theme_follow_system">Follow system</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>

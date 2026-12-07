@@ -5,31 +5,79 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.graphics.Color
+
+/** Status colors that MaterialTheme's color scheme does not model by default. */
+data class KuriColors(
+    val success: Color,
+    val onSuccess: Color,
+    val successContainer: Color,
+    val onSuccessContainer: Color,
+    val warning: Color,
+    val onWarning: Color,
+    val warningContainer: Color,
+    val onWarningContainer: Color,
+)
+
+val LocalKuriColors = compositionLocalOf<KuriColors> {
+    error("KuriTheme must wrap this content")
+}
+
+object KuriTheme {
+    val colors: KuriColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalKuriColors.current
+}
+
+private val DarkKuriColors = KuriColors(
+    success = IceSuccessDark,
+    onSuccess = IceOnSuccessDark,
+    successContainer = IceSuccessContainerDark,
+    onSuccessContainer = IceOnSuccessContainerDark,
+    warning = IceWarningDark,
+    onWarning = IceOnWarningDark,
+    warningContainer = IceWarningContainerDark,
+    onWarningContainer = IceOnWarningContainerDark,
+)
+
+private val LightKuriColors = KuriColors(
+    success = IceSuccessLight,
+    onSuccess = IceOnSuccessLight,
+    successContainer = IceSuccessContainerLight,
+    onSuccessContainer = IceOnSuccessContainerLight,
+    warning = IceWarningLight,
+    onWarning = IceOnWarningLight,
+    warningContainer = IceWarningContainerLight,
+    onWarningContainer = IceOnWarningContainerLight,
+)
 
 private val DarkColorScheme = darkColorScheme(
-    primary = IcePrimaryDark,
+    primary = IceAccent,
     onPrimary = IceOnPrimaryDark,
-    primaryContainer = IceSecondaryContainerDark,
-    onPrimaryContainer = IceOnSecondaryContainerDark,
-    secondary = IcePrimaryDark,
-    onSecondary = IceOnPrimaryDark,
+    primaryContainer = IceDeepContainer,
+    onPrimaryContainer = IceAccentHighlight,
+    secondary = IceSecondaryDark,
+    onSecondary = IceOnSecondaryDark,
     secondaryContainer = IceSecondaryContainerDark,
     onSecondaryContainer = IceOnSecondaryContainerDark,
-    tertiary = IcePrimaryDark,
-    onTertiary = IceOnPrimaryDark,
-    tertiaryContainer = IceSecondaryContainerDark,
-    onTertiaryContainer = IceOnSecondaryContainerDark,
-    background = IceBackgroundDark,
+    tertiary = IceTertiaryDark,
+    onTertiary = IceOnTertiaryDark,
+    tertiaryContainer = IceTertiaryContainerDark,
+    onTertiaryContainer = IceOnTertiaryContainerDark,
+    background = NightSkyBackground,
     onBackground = IceOnSurfaceDark,
-    surface = IceSurfaceDark,
+    surface = NightSkyCard,
     onSurface = IceOnSurfaceDark,
     surfaceVariant = IceSurfaceVariantDark,
     onSurfaceVariant = IceOnSurfaceVariantDark,
-    surfaceContainerLowest = IceSurfaceDark,
-    surfaceContainerLow = IceSurfaceDark,
-    surfaceContainer = IceBackgroundDark,
-    surfaceContainerHigh = IceSurfaceVariantDark,
-    surfaceContainerHighest = IceSurfaceVariantDark,
+    surfaceContainerLowest = NightSkyCard,
+    surfaceContainerLow = NightSkyCard,
+    surfaceContainer = NightSkyBackground,
+    surfaceContainerHigh = NightSkyCard,
+    surfaceContainerHighest = NightSkyCard,
     outline = IceOutlineDark,
     outlineVariant = IceOutlineDark,
     inverseSurface = IceSurfaceLight,
@@ -40,16 +88,16 @@ private val DarkColorScheme = darkColorScheme(
 private val LightColorScheme = lightColorScheme(
     primary = IcePrimaryLight,
     onPrimary = IceOnPrimaryLight,
-    primaryContainer = IceSecondaryContainerLight,
-    onPrimaryContainer = IceOnSecondaryContainerLight,
-    secondary = IcePrimaryLight,
-    onSecondary = IceOnPrimaryLight,
+    primaryContainer = IcePrimaryContainerLight,
+    onPrimaryContainer = IceOnPrimaryContainerLight,
+    secondary = IceSecondaryLight,
+    onSecondary = IceOnSecondaryLight,
     secondaryContainer = IceSecondaryContainerLight,
     onSecondaryContainer = IceOnSecondaryContainerLight,
-    tertiary = IcePrimaryLight,
-    onTertiary = IceOnPrimaryLight,
-    tertiaryContainer = IceSecondaryContainerLight,
-    onTertiaryContainer = IceOnSecondaryContainerLight,
+    tertiary = IceTertiaryLight,
+    onTertiary = IceOnTertiaryLight,
+    tertiaryContainer = IceTertiaryContainerLight,
+    onTertiaryContainer = IceOnTertiaryContainerLight,
     background = IceBackgroundLight,
     onBackground = IceOnSurfaceLight,
     surface = IceSurfaceLight,
@@ -73,9 +121,13 @@ fun KuriTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
-        typography = Typography,
-        content = content,
-    )
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalKuriColors provides if (darkTheme) DarkKuriColors else LightKuriColors,
+    ) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+            typography = Typography,
+            content = content,
+        )
+    }
 }
