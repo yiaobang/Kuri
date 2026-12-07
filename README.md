@@ -1,10 +1,20 @@
+<p align="center">
+  <img src="kuri-rounded.png" width="96" alt="Kuri logo">
+</p>
+
 # Kuri
 
-**SMS to Gmail · Automatic Forwarding**
+**SMS to Email · Automatic Forwarding**
 
 [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-**Kuri** is a lightweight, personal, open-source Android utility built with **Kotlin** and **Jetpack Compose**. It runs quietly on a spare Android phone to automatically forward incoming SMS messages matching custom keywords directly to your Gmail inbox via SMTP—no third-party relay server required.
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Android%208%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
+![UI](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square)
+![Distribution](https://img.shields.io/badge/distribution-source--only-orange?style=flat-square)
+
+> **Source-only project.** No prebuilt APK or installer is published. Build from source and install it on your own spare Android device.
 
 ---
 
@@ -12,59 +22,145 @@
 
 Living abroad, keeping a domestic physical SIM card in a daily driver carries a real risk: **if the phone is lost or damaged overseas, replacing that SIM card immediately is nearly impossible**, which can lock you out of banking apps, social accounts, and essential services relying on SMS verification codes.
 
-By leaving the physical SIM safely at home in a dedicated spare Android phone connected to Wi-Fi and power, **Kuri** quietly forwards incoming verification codes straight to your Gmail inbox—so you can receive codes anywhere without carrying the physical card around.
+By leaving the physical SIM safely at home in a dedicated spare Android phone connected to Wi-Fi and power, **Kuri** quietly forwards incoming verification codes straight to your inbox—so you can receive codes anywhere without carrying the physical card around.
+
+---
+
+## Screenshots
+
+| Splash | Home / Overview |
+| :---: | :---: |
+| <img src="screenshots/splash.png" width="230" alt="Kuri splash screen"> | <img src="screenshots/home.png" width="230" alt="Kuri home screen with service control and environment checks"> |
+
+| Settings | SMTP configuration sheet |
+| :---: | :---: |
+| <img src="screenshots/settings.png" width="230" alt="Kuri settings screen"> | <img src="screenshots/smtp-sheet.png" width="230" alt="Kuri SMTP configuration bottom sheet"> |
 
 ---
 
 ## Key Features
 
-- **Direct Gmail SMTP Delivery**: Sends emails directly from your device to `smtp.gmail.com:465` (SSL) using a Google App Password.
+- **Direct SMTP Delivery**: Sends directly from your device to Gmail (`smtp.gmail.com`), QQ (`smtp.qq.com`) or 163 (`smtp.163.com`) over SSL on port 465 using a provider app password / authorization code—no relay server.
 - **Original Message Preservation**:
   - **Email Subject**: Sender's phone number (e.g., `+861069xxxx`).
   - **Email Body**: Exact original SMS text, appended with a clean SIM slot badge (`[SIM 1]`, `[SIM 2]`, or `[eSIM]`) and timestamp.
 - **Multi-SIM & eSIM Identification**: Detects physical SIM slots and eSIM profiles via `SubscriptionManager` and labels each forwarded message accordingly.
 - **Long SMS Concatenation**: Properly reassembles multi-part SMS PDUs before keyword matching and delivery.
 - **Flexible Keyword Filtering**:
-  - Pre-configured with common verification keywords (`验证码`, `確認コード`, `認証コード`, `verification code`).
-  - Supports Unicode `NFKC` & case-insensitive matching, per-keyword toggles, or "Forward All" mode.
-- **Reliable Offline Queue**: Backed by **Room 3** and **WorkManager** with exponential backoff retries on network failures and automatic recovery after device reboot (`BOOT_COMPLETED`).
+  - Built-in verification keywords (`验证码`, `確認コード`, `認証コード`, `認証番号`, `verification code`, `one-time password`), fully editable with per-keyword toggles.
+  - Unicode `NFKC` and case-insensitive matching, or a one-tap **Forward All** mode.
+- **Durable Offline Queue**: WorkManager-backed persistent queue with exponential backoff; failed deliveries can also be retried from the home screen. The app never auto-starts at boot.
 - **Optional Safeguards**:
   - **Notification Listener Fallback**: Optional `NotificationListenerService` fallback for RCS / rich messages with deduplication.
-  - **Low Battery Alert**: Sends a reminder email when battery drops below 15% (with a 12-hour cooldown).
-- **Trilingual UI (EN / 中文 / 日本語)**: Defaults to the device's system language with instant in-app switching via `AppCompatDelegate`.
+  - **Low Battery Alert**: Configurable 10–50% threshold (default 15%) with a 12-hour cooldown.
+- **Trilingual UI (EN / 简体中文 / 日本語)**: Defaults to the device's system language with instant in-app switching via `AppCompatDelegate`.
 
 ---
 
 ## Tech Stack
 
 - **Language**: Kotlin 2.5.0
-- **UI**: Jetpack Compose + Material 3 (Adaptive Light/Dark theme)
-- **Persistence**: Room 3 (`androidx.room3.*`) + KSP
-- **Background Tasks**: WorkManager (`work-runtime-ktx`)
-- **Security**: Encrypted local credential storage (Android Keystore / Tink / EncryptedSharedPreferences)
-- **Mail Transport**: `android-mail` (SMTP over SSL)
+- **UI**: Jetpack Compose + Material 3 (adaptive light/dark theme, ice-blue brand palette)
+- **Persistence**: Android Keystore-backed `EncryptedSharedPreferences` plus lightweight on-device file stores for logs, deduplication, and stats
+- **Background Work**: WorkManager (durable queue, backoff) and a user-controlled foreground service; no boot receiver or auto-start
+- **Mail Transport**: `android-mail` (SMTP over SSL, port 465)
+- **Localization**: `AppCompatDelegate` with in-app language switching
 
 ---
 
 ## Prerequisites & Setup
 
-### 1. Generate a Gmail App Password
-1. Enable **2-Step Verification** on the Google Account you plan to use as the **Sender Address**.
-2. Go to **Google Account → Security → App passwords** (or search "App passwords" in account settings).
-3. Create a new app password (e.g., named `Kuri`) and copy the **16-character password**.
-4. Enter the **same Gmail address** as the Sender Address in Kuri, paste the 16-character password, and set your desired Destination Email(s).
+The spare phone needs **Android 8.0+ (API 26)**. Building from source requires **JDK 25** and **Android SDK platform 37**.
 
-### 2. Build & Install from Source
+### Two ways to build
 
-#### Option A: Use Your Own AI Assistant to Audit & Build (Recommended)
-You don't have to configure everything manually—open this repository in **Android Studio**, **VS Code**, or any IDE with your own AI coding assistant, and send the following prompt:
-> *"Please audit the source code in this Kuri repository to confirm there are no hidden network endpoints or malicious behaviors (only direct Gmail SMTP), inspect the Gradle/JDK/Android SDK configuration, adapt to my local environment if needed, and run `./gradlew assembleDebug` to build the APK."*
+- **New to Android builds?** Open this repository in your AI coding assistant and send it this prompt; it can audit the source and run the two scripts for you:
+  > *"Audit this Kuri repository to confirm there are no hidden network endpoints or malicious behaviors (only direct SMTP to the selected provider), verify the JDK 25 / Android SDK 37 setup, then run `create-keystore.bat` and `release.bat` to produce a signed APK. Ask me before choosing keystore passwords."*
+- **Comfortable with the command line?** Just follow the steps below.
 
-Once built, locate `app/build/outputs/apk/debug/app-debug.apk` and install it onto your spare phone via `adb install`.
+### 1. Prepare an SMTP app password
 
-#### Option B: Build Manually via Terminal
+1. Pick a provider in Kuri: **Gmail**, **QQ**, or **163**.
+2. Enable SMTP access and generate a provider app password / authorization code. Gmail requires 2-Step Verification; QQ and 163 use SMTP authorization codes.
+3. In Kuri, enter that sender address, the 16+ character credential, and one or more destination email addresses.
+4. Tap **Send test email** to verify delivery before enabling forwarding.
+
+### 2. Build & Install a Signed Release APK
+
+No prebuilt APK or signing credentials are provided. Create your own keystore, configure Gradle, then build and install.
+
+1. Clone the repository:
+
 ```bash
-git clone [https://github.com/yiaobang/Kuri.git](https://github.com/yiaobang/Kuri.git)
+git clone https://github.com/yiaobang/Kuri.git
 cd Kuri
-./gradlew assembleDebug
-adb install app/build/outputs/apk/debug/app-debug.apk
+```
+
+2. Generate the keystore with the bundled script (Windows):
+
+Edit the configurable variables at the top of `create-keystore.bat`, save, then double-click the file. It creates `kuri-release.jks` next to the script and prints the four `local.properties` lines you need.
+
+| Variable | Meaning |
+| --- | --- |
+| `KEYSTORE_FILE` | Output `.jks` filename; default `kuri-release.jks` |
+| `KEY_ALIAS` | Alias inside the keystore; default `kuri` |
+| `STORE_PASSWORD` | Keystore password — **replace the example** |
+| `KEY_PASSWORD` | Private key password — **replace the example** |
+| `KEY_VALIDITY` | Validity in days; default `10000` |
+| `DNAME` | Certificate subject; adjust `CN` / `O` if you like |
+
+Only the two passwords really need changing; the rest can stay as-is.
+
+3. You don't need to edit `local.properties` manually: the script writes these four lines there, preserves any existing `sdk.dir`, and writes `sdk.dir` itself when `ANDROID_HOME` / `ANDROID_SDK_ROOT` is set. If neither is set, open the project once in Android Studio (or set `sdk.dir` manually) before building. Relative paths are resolved from the project root:
+
+```properties
+release.storeFile=kuri-release.jks
+release.storePassword=KuriDemo2026
+release.keyAlias=kuri
+release.keyPassword=KuriDemo2026
+```
+
+`local.properties` and `*.jks` are gitignored. Back up the keystore and passwords—if you lose them, you cannot sign future updates of the same app.
+
+4. Double-click `release.bat` in the project root. It builds the signed APK and copies it to `Kuri-release.apk` next to the script. If the signing config is missing, run `create-keystore.bat` first.
+
+#### macOS / Linux
+
+The two `.bat` scripts are Windows-only. On macOS or Linux, create the keystore manually with the `keytool` bundled with your JDK (replace both example passwords):
+
+```bash
+keytool -genkeypair -v \
+  -keystore kuri-release.jks \
+  -alias kuri \
+  -keyalg RSA \
+  -keysize 2048 \
+  -validity 10000 \
+  -storepass '<your-store-password>' \
+  -keypass '<your-key-password>' \
+  -dname "CN=Kuri, OU=Personal, O=Kuri, L=Unknown, ST=Unknown, C=CN"
+```
+
+Then create `local.properties` in the project root with the matching values and your SDK path:
+
+```properties
+sdk.dir=/path/to/Android/Sdk
+release.storeFile=kuri-release.jks
+release.storePassword=<your-store-password>
+release.keyAlias=kuri
+release.keyPassword=<your-key-password>
+```
+
+Build with `./gradlew assembleRelease`; the signed APK is at `app/build/outputs/apk/release/app-release.apk`.
+
+### 3. Grant permissions on the spare phone (first run)
+
+After installing, open Kuri and check the **Environment checks** card on the home screen. When everything is ready it collapses into a single green success line; otherwise each pending item shows a **Grant** or **Open settings** action.
+
+| Check | Why it is needed | What to do |
+| --- | --- | --- |
+| SMS receive & read | Core forwarding (`RECEIVE_SMS` / `READ_SMS`) | Tap **Grant**, or allow SMS permission in system Settings |
+| Phone state | Labels the source SIM slot / eSIM (`READ_PHONE_STATE`) | Tap **Grant** in the card |
+| Battery optimization whitelist | Keeps forwarding alive while the spare phone is idle | Tap **Open settings** and choose "Don't optimize" for Kuri |
+| Sender & recipient configuration | Sender address, app password / authorization code, at least one recipient | Open **Settings → SMTP configuration** and save |
+
+On Android 13+, allow **Notifications** when prompted so the foreground service can show its status. The optional **notification listener fallback** for RCS / rich messages is switched on in **Settings**, then must be enabled for Kuri under Android **Settings → Notification access**. Kuri never auto-starts at boot: forwarding runs only while the foreground service is on.
