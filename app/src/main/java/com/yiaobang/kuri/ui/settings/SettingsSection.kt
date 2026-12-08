@@ -10,12 +10,11 @@ import com.yiaobang.kuri.R
  */
 enum class SettingsSection(
     @StringRes val titleRes: Int,
-    @StringRes val descriptionRes: Int,
 ) {
-    MAIL(R.string.section_mail_title, R.string.section_mail_desc),
-    SMS(R.string.section_sms_title, R.string.section_sms_desc),
-    SYSTEM(R.string.section_system_title, R.string.section_system_desc),
-    APPEARANCE(R.string.section_appearance_title, R.string.section_appearance_desc);
+    MAIL(R.string.section_mail_title),
+    SMS(R.string.section_sms_title),
+    SYSTEM(R.string.section_system_title),
+    APPEARANCE(R.string.section_appearance_title);
 
     companion object {
         fun fromPage(page: Int): SettingsSection? = entries.getOrNull(page - 1)

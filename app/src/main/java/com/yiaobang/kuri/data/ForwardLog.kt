@@ -11,4 +11,9 @@ data class ForwardLog(
     val receivedAt: Long,
     val status: ForwardStatus = ForwardStatus.PENDING,
     val error: String? = null,
+    /**
+     * Compact slot token for the mail subject (`SIM1` / `eSIM`). Empty when the
+     * platform exposed no slot, so the subject stays a bare device name.
+     */
+    val slotToken: String = "",
 )

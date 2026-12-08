@@ -13,6 +13,8 @@ import com.yiaobang.kuri.data.Settings
 import com.yiaobang.kuri.data.SettingsStore
 import com.yiaobang.kuri.data.ThemeMode
 import com.yiaobang.kuri.mail.SmtpSender
+import com.yiaobang.kuri.sms.SimSlotRepository
+import com.yiaobang.kuri.sms.SlotFilter
 import com.yiaobang.kuri.util.LocaleManager
 import com.yiaobang.kuri.work.BatteryAlerts
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +44,7 @@ class SettingsViewModel(
         // Loads EncryptedSharedPreferences off the main thread.
         viewModelScope.launch(Dispatchers.IO) {
             val saved = settingsStore.load()
+            val slots = SimSlotRepository.activeSlots(getApplication())
             _uiState.value = SettingsUiState(
                 enabled = saved.enabled,
                 provider = saved.provider,
@@ -50,6 +53,11 @@ class SettingsViewModel(
                 recipientsText = saved.recipients.joinToString(", "),
                 keywords = saved.keywords,
                 forwardAll = saved.forwardAll,
+                availableSlots = slots,
+                selectedSubscriptionIds = SlotFilter.resolveSelection(
+                    saved.selectedSubscriptionIds,
+                    slots.map { it.subscriptionId }.toSet(),
+                ),
                 notificationFallback = saved.notificationFallback,
                 lowBatteryAlert = saved.lowBatteryAlert,
                 lowBatteryPercent = saved.lowBatteryPercent,
@@ -60,6 +68,36 @@ class SettingsViewModel(
                 configComplete = saved.isConfigComplete,
             )
         }
+    }
+
+    /** Re-reads the live SIM / eSIM list; a removed card resets the selection. */
+    fun refreshSlots() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val slots = SimSlotRepository.activeSlots(getApplication())
+            val available = slots.map { it.subscriptionId }.toSet()
+            val stored = settingsStore.load().selectedSubscriptionIds
+            _uiState.update {
+                it.copy(
+                    availableSlots = slots,
+                    selectedSubscriptionIds = SlotFilter.resolveSelection(stored, available),
+                )
+            }
+        }
+    }
+
+    /**
+     * Toggles one monitored slot. Deselecting the last remaining card is
+     * rejected with a lightweight hint instead of emptying the selection.
+     */
+    fun onToggleSlot(subscriptionId: Int) {
+        val state = _uiState.value
+        val available = state.availableSlots.map { it.subscriptionId }.toSet()
+        val next = SlotFilter.toggle(state.selectedSubscriptionIds, available, subscriptionId)
+        if (next == null) {
+            emitSnackbar(getApplication<Application>().getString(R.string.slot_min_one_toast))
+            return
+        }
+        persist { copy(selectedSubscriptionIds = next) }
     }
 
     fun onEnabledChange(value: Boolean) = persist { copy(enabled = value) }
@@ -206,6 +244,9 @@ class SettingsViewModel(
             .distinct(),
         keywords = keywords,
         forwardAll = forwardAll,
+        // An empty effective selection can only happen when no slot is readable;
+        // persisting null keeps "monitor every available slot" as the default.
+        selectedSubscriptionIds = selectedSubscriptionIds.takeIf { it.isNotEmpty() },
         notificationFallback = notificationFallback,
         lowBatteryAlert = lowBatteryAlert,
         // CRITICAL: without this the slider value is never persisted (stuck

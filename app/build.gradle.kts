@@ -80,6 +80,8 @@ configure<ApplicationExtension> {
     }
     buildFeatures {
         compose = true
+        // Required so the settings footer can read BuildConfig.VERSION_NAME.
+        buildConfig = true
     }
 }
 

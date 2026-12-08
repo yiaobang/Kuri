@@ -26,6 +26,12 @@ data class Settings(
     val recipients: List<String> = emptyList(),
     val keywords: List<Keyword> = DEFAULT_KEYWORDS,
     val forwardAll: Boolean = false,
+    /**
+     * Subscription ids the user chose to monitor. `null` means "never
+     * configured" and behaves as "every available slot"; an explicit set is
+     * always intersected with the currently active slots at read time.
+     */
+    val selectedSubscriptionIds: Set<Int>? = null,
     val notificationFallback: Boolean = false,
     val lowBatteryAlert: Boolean = true,
     val lowBatteryPercent: Int = DEFAULT_LOW_BATTERY_PERCENT,

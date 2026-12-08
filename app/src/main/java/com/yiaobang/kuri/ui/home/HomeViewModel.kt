@@ -1,8 +1,6 @@
 package com.yiaobang.kuri.ui.home
 
 import android.app.Application
-import android.telephony.SubscriptionManager
-import android.telephony.TelephonyManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -13,8 +11,11 @@ import com.yiaobang.kuri.data.ForwardStatus
 import com.yiaobang.kuri.data.LogStore
 import com.yiaobang.kuri.data.SettingsStore
 import com.yiaobang.kuri.data.StatsStore
-import com.yiaobang.kuri.util.PermissionChecker
 import com.yiaobang.kuri.service.ForwardingService
+import com.yiaobang.kuri.sms.SimSlotRepository
+import com.yiaobang.kuri.sms.SlotFilter
+import com.yiaobang.kuri.util.PermissionChecker
+import com.yiaobang.kuri.work.BatteryAlerts
 import com.yiaobang.kuri.work.WorkScheduler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
@@ -22,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class HomeViewModel(
@@ -42,52 +44,53 @@ class HomeViewModel(
     fun refresh() {
         // Settings load touches EncryptedSharedPreferences and logs/stats read files;
         // keep all of it off the main thread.
-        viewModelScope.launch(Dispatchers.IO) {
-            val settings = settingsStore.load()
-            val stats = statsStore.snapshot()
-            _uiState.value = HomeUiState(
-                enabled = settings.enabled,
-                provider = settings.provider,
-                totalSent = stats.total,
-                todaySent = stats.today,
-                logs = logStore.list(),
-                smsGranted = checker.smsGranted(),
-                phoneGranted = checker.phoneGranted(),
-                simSlotReady = simSlotReady(),
-                batteryExempt = checker.batteryOptimizationIgnored(),
-                configComplete = settings.isConfigComplete,
-            )
-        }
+        viewModelScope.launch(Dispatchers.IO) { applySnapshot() }
     }
 
-    /** Read-only UI status: at least one active subscription or a ready SIM slot. */
-    private fun simSlotReady(): Boolean = runCatching {
+    private fun applySnapshot() {
+        val settings = settingsStore.load()
+        val stats = statsStore.snapshot()
         val application = getApplication<Application>()
-        val subscriptions = application.getSystemService(SubscriptionManager::class.java)
-        val activeCount = subscriptions?.activeSubscriptionInfoCount ?: 0
-        if (activeCount > 0) {
-            true
-        } else {
-            val telephony = application.getSystemService(TelephonyManager::class.java)
-            telephony?.simState == TelephonyManager.SIM_STATE_READY
-        }
-    }.getOrDefault(false)
+        val slots = SimSlotRepository.activeSlots(application)
+        val available = slots.map { it.subscriptionId }.toSet()
+        _uiState.value = HomeUiState(
+            enabled = settings.enabled,
+            provider = settings.provider,
+            totalSent = stats.total,
+            todaySent = stats.today,
+            batteryLevel = BatteryAlerts.readState(application).level,
+            logs = logStore.list(),
+            availableSlots = slots,
+            selectedSubscriptionIds = SlotFilter.resolveSelection(
+                settings.selectedSubscriptionIds,
+                available,
+            ),
+            smsGranted = checker.smsGranted(),
+            phoneGranted = checker.phoneGranted(),
+            batteryExempt = checker.batteryOptimizationIgnored(),
+            configComplete = settings.isConfigComplete,
+        )
+    }
 
     fun onEnabledChange(enabled: Boolean) {
+        // Optimistic update: the switch must never lag behind the tap, and the
+        // snapshot below has to observe the value that was just written. Saving
+        // and reloading therefore share one coroutine instead of racing.
+        _uiState.update { it.copy(enabled = enabled) }
         viewModelScope.launch(Dispatchers.IO) {
             // EncryptedSharedPreferences must never be touched on the main thread.
             settingsStore.save(settingsStore.load().copy(enabled = enabled))
+            // Foreground keep-alive follows the manual switch: user on → start,
+            // user off → stop; never armed by boot or any other trigger.
+            if (enabled) {
+                ForwardingService.start(getApplication())
+            } else {
+                ForwardingService.stop(getApplication())
+            }
+            // The 45-min battery sweep is likewise owned by the master switch.
+            workScheduler.updateBatteryMonitoring(enabled)
+            applySnapshot()
         }
-        // Foreground keep-alive follows the manual switch: user on → start,
-        // user off → stop; never armed by boot or any other trigger.
-        if (enabled) {
-            runCatching { ForwardingService.start(getApplication()) }
-        } else {
-            ForwardingService.stop(getApplication())
-        }
-        // The 45-min battery sweep is likewise owned by the master switch.
-        workScheduler.updateBatteryMonitoring(enabled)
-        refresh()
     }
 
     fun retry(log: ForwardLog) {

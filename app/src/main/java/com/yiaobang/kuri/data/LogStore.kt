@@ -50,6 +50,7 @@ class LogStore(context: Context) {
                     status = runCatching { ForwardStatus.valueOf(item.optString("status")) }
                         .getOrDefault(ForwardStatus.PENDING),
                     error = item.optString("error").ifBlank { null },
+                    slotToken = item.optString("slotToken"),
                 )
             }
         } catch (_: Exception) {
@@ -71,6 +72,7 @@ class LogStore(context: Context) {
                     .put("receivedAt", log.receivedAt)
                     .put("status", log.status.name)
                     .put("error", log.error.orEmpty())
+                    .put("slotToken", log.slotToken)
             )
         }
         val temp = File(file.parentFile, "$FILE_NAME.tmp")

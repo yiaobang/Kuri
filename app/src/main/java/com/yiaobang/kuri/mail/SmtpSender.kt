@@ -6,6 +6,7 @@ import com.yiaobang.kuri.R
 import com.yiaobang.kuri.data.ForwardLog
 import com.yiaobang.kuri.data.MailSubjectMode
 import com.yiaobang.kuri.data.Settings
+import com.yiaobang.kuri.util.DeviceName
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -42,8 +43,8 @@ class SmtpSender(private val context: Context) {
         val meta = context.getString(R.string.forward_footer, log.simLabel, time)
         send(
             subject = when (settings.mailSubjectMode) {
-                MailSubjectMode.DEVICE_MODEL -> deviceLabel()
-                MailSubjectMode.CUSTOM -> settings.customMailSubject.ifBlank { deviceLabel() }
+                MailSubjectMode.DEVICE_MODEL -> deviceSubject(log.slotToken)
+                MailSubjectMode.CUSTOM -> settings.customMailSubject.ifBlank { deviceSubject(log.slotToken) }
             },
             body = "${log.body}\n\n$meta",
             settings = settings,
@@ -88,12 +89,26 @@ class SmtpSender(private val context: Context) {
         )
     }
 
-    /** Device model used as the forwarded-mail subject, e.g. "Pixel 8". */
-    private fun deviceLabel(): String = MailSubjectFactory.deviceLabel(
-        model = Build.MODEL.trim(),
-        maker = Build.MANUFACTURER.trim(),
-        fallback = context.getString(R.string.app_name),
-    )
+    /**
+     * Forwarded-mail subject: the user's own device name, with the sending slot
+     * appended in brackets when the platform identified it — e.g.
+     * `Galaxy S22[SIM1]`. An unknown slot adds nothing at all, never a
+     * placeholder such as `[SIM?]`.
+     */
+    private fun deviceSubject(slotToken: String): String {
+        val name = deviceName()
+        if (slotToken.isBlank()) return name
+        return context.getString(R.string.mail_subject_with_slot, name, slotToken)
+    }
+
+    /** Live device name from system settings, with the model chain as last resort. */
+    private fun deviceName(): String = DeviceName.read(context).ifBlank {
+        MailSubjectFactory.deviceLabel(
+            model = Build.MODEL.trim(),
+            maker = Build.MANUFACTURER.trim(),
+            fallback = context.getString(R.string.app_name),
+        )
+    }
 
     private fun send(subject: String, body: String, settings: Settings) {
         if (settings.senderEmail.isBlank() || settings.appPassword.length < 16 || settings.recipients.isEmpty()) {

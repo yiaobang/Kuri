@@ -5,7 +5,6 @@ import android.content.ComponentName
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.yiaobang.kuri.AppContainer
-import com.yiaobang.kuri.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,11 +33,14 @@ class KuriNotificationListener : NotificationListenerService() {
             else -> text
         }
 
+        // The pipeline applies the slot gate: with every slot selected an
+        // unidentifiable notification still passes, with a partial selection
+        // it is skipped so a message can never be attributed to the wrong card.
         ForwardingPipeline.process(
             context = this,
             sender = title,
             body = body,
-            simLabel = getString(R.string.sim_unknown),
+            slot = NotificationSlotResolver.resolve(this, notification),
         )
     }
 

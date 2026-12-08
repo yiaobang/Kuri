@@ -21,7 +21,7 @@ class SmsReceiver : BroadcastReceiver() {
                     context = context,
                     sender = sms.sender,
                     body = sms.body,
-                    simLabel = SimIdResolver.resolve(context, intent),
+                    slot = SimIdResolver.resolve(context, intent),
                 )
             } catch (e: Exception) {
                 // Never leak message content or credentials into logcat.

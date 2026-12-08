@@ -2,6 +2,7 @@ package com.yiaobang.kuri.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,7 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -37,8 +39,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yiaobang.kuri.R
-import com.yiaobang.kuri.ui.components.StatusPill
-import com.yiaobang.kuri.ui.components.StatusPillTone
 import com.yiaobang.kuri.ui.home.HomeRoute
 import com.yiaobang.kuri.ui.home.HomeViewModel
 import com.yiaobang.kuri.ui.settings.SettingsRoute
@@ -79,7 +79,9 @@ fun KuriApp(
         selectedTab = target
     }
 
-    // A subpage consumes the hardware back key and returns to its origin.
+    // A subpage consumes the hardware / gesture back key and returns to its
+    // origin: the settings home, or the overview when it was opened from the
+    // environment check.
     BackHandler(enabled = isSettingsDetail) {
         backFromSettings()
     }
@@ -175,49 +177,59 @@ private fun KuriContent(
     onRequestPhonePermission: () -> Unit = {},
     onOpenBatterySettings: () -> Unit = {},
 ) {
-    // Read-only observation for the top-bar badge; ViewModel state is untouched.
+    // Read-only observation for the permission rows; ViewModel state is untouched.
     val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
-    val listening = homeUiState.enabled
     val isSettingsDetail = selectedTab == 1 && settingsSection != null
 
     Scaffold(
         modifier = modifier,
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    if (isSettingsDetail) {
-                        IconButton(onClick = onBackFromSettings) {
-                            Icon(
-                                Icons.AutoMirrored.Outlined.ArrowBack,
-                                contentDescription = stringResource(R.string.settings_back),
+            Column {
+                TopAppBar(
+                    navigationIcon = {
+                        if (isSettingsDetail) {
+                            IconButton(onClick = onBackFromSettings) {
+                                Icon(
+                                    Icons.AutoMirrored.Outlined.ArrowBack,
+                                    contentDescription = stringResource(R.string.settings_back),
+                                )
+                            }
+                        }
+                    },
+                    // No status capsule and no decorative menu here: the overview
+                    // already owns the master switch, so the bar stays title-only.
+                    title = {
+                        if (isSettingsDetail) {
+                            Text(
+                                text = stringResource(settingsSection!!.titleRes),
+                                style = MaterialTheme.typography.titleLarge,
+                            )
+                        } else if (selectedTab == 0) {
+                            Column {
+                                Text(
+                                    text = stringResource(R.string.app_name),
+                                    style = MaterialTheme.typography.titleLarge,
+                                )
+                                Text(
+                                    text = stringResource(R.string.subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        } else {
+                            Text(
+                                text = stringResource(R.string.settings_title),
+                                style = MaterialTheme.typography.titleLarge,
                             )
                         }
-                    }
-                },
-                title = {
-                    Text(
-                        text = stringResource(
-                            when {
-                                isSettingsDetail -> settingsSection!!.titleRes
-                                selectedTab == 0 -> R.string.nav_home
-                                else -> R.string.settings_title
-                            },
-                        ),
-                        style = MaterialTheme.typography.titleLarge,
-                    )
-                },
-                actions = {
-                    if (selectedTab == 0) {
-                        StatusPill(
-                            text = stringResource(
-                                if (listening) R.string.home_status_pill_running
-                                else R.string.home_status_pill_paused,
-                            ),
-                            tone = if (listening) StatusPillTone.Positive else StatusPillTone.Neutral,
-                        )
-                    }
-                },
-            )
+                    },
+                )
+                // Hairline between the title block (app name + subtitle) and the
+                // body, matching the flat divider-only language of the pages.
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
+                )
+            }
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
@@ -255,11 +267,9 @@ private fun KuriContent(
                 onRequestPhonePermission = onRequestPhonePermission,
                 onOpenBatterySettings = onOpenBatterySettings,
                 onOpenMailService = {
-                    // Environment check needs the dedicated mail subpage, not the hub.
+                    // Environment check needs the dedicated mail subpage, and
+                    // back must return here rather than to the settings home.
                     onOpenSettingsSectionFromHome(SettingsSection.MAIL)
-                },
-                onOpenSystem = {
-                    onOpenSettingsSectionFromHome(SettingsSection.SYSTEM)
                 },
             )
 

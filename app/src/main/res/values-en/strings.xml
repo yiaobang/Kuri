@@ -1,0 +1,202 @@
+<resources>
+    <string name="app_name">Kuri</string>
+    <string name="subtitle">SMS to Gmail · Automatic Forwarding</string>
+    <string name="splash_subtitle">SMS to Gmail · Auto forward</string>
+
+    <string name="nav_home">Home</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="home_status_running">Gateway is running</string>
+    <string name="home_status_paused">Forwarding is paused</string>
+    <string name="home_hero_subtitle">%1$s channel · %2$s</string>
+    <string name="home_slots_all">listening to all slots</string>
+    <string name="home_slots_some">listening to %1$s</string>
+    <string name="home_total">Total forwarded</string>
+    <string name="home_today">Today</string>
+    <string name="home_battery">Battery</string>
+    <string name="home_recent">Recent forwards</string>
+    <string name="home_recent_count">Recent forwards (%1$d)</string>
+    <string name="home_env_all_ready">Permissions, whitelist and mail channel are all ready</string>
+    <string name="home_env_detail">Check details</string>
+    <string name="home_env_collapse">Collapse</string>
+    <string name="home_env_handle">Fix now</string>
+    <string name="home_env_pending_summary">%1$d item(s) still need setup (%2$s)</string>
+    <string name="home_env_pending_sms">SMS permission not granted</string>
+    <string name="home_env_pending_phone">Phone state permission not granted</string>
+    <string name="home_env_pending_battery">Battery whitelist not enabled</string>
+    <string name="home_env_pending_mail">Sender email not configured</string>
+    <string name="home_log_code">Code %1$s</string>
+    <string name="home_empty_title">No forwards yet</string>
+    <string name="home_empty_subtitle">Messages matching your rules will appear here</string>
+
+    <string name="time_just_now">Just now</string>
+    <string name="time_minutes_ago">%1$d min ago</string>
+    <string name="time_hours_ago">%1$d h ago</string>
+    <string name="time_days_ago">%1$d d ago</string>
+    <string name="list_separator">, </string>
+
+    <string name="provider_gmail">Gmail</string>
+    <string name="provider_qq">QQ Mail</string>
+    <string name="provider_163">163 Mail</string>
+
+    <string name="status_title">Environment check</string>
+    <string name="status_sms_permission">SMS receive &amp; read permission</string>
+    <string name="status_phone_permission">Phone state permission (SIM / eSIM)</string>
+    <string name="status_battery">Battery optimization whitelist</string>
+    <string name="status_sms_permission_short">SMS permission</string>
+    <string name="status_battery_short">Battery whitelist</string>
+    <string name="status_mail_short">Mail setup</string>
+    <string name="status_notification_access">Notification access</string>
+    <string name="status_config">Complete sender email, app password and recipient setup</string>
+    <string name="status_ok">OK</string>
+    <string name="status_missing">Not ready</string>
+    <string name="status_grant">Grant</string>
+    <string name="status_open_settings">Open settings</string>
+
+    <string name="config_title">SMTP configuration</string>
+    <string name="config_provider_label">Email provider</string>
+    <string name="config_sender_label">Sender email address</string>
+    <string name="config_sender_placeholder">name@example.com</string>
+    <string name="config_password_label">16-character App Password</string>
+    <string name="config_password_placeholder">App Password</string>
+    <string name="config_app_password_help">Enable 2-Step Verification, then create an App Password in your account security settings.</string>
+    <string name="config_password_hint">Use the App Password from the same account as the sender address. Spaces are removed automatically.</string>
+    <string name="config_recipients_label">Destination email(s)</string>
+    <string name="config_recipients_placeholder">one@example.com, two@example.com</string>
+    <string name="config_recipient_same_as_sender">Same as sender</string>
+    <string name="config_test_mail">Send test email</string>
+    <string name="config_testing">Sending…</string>
+    <string name="config_test_success">Test email sent successfully</string>
+    <string name="config_test_failure">Failed: %1$s</string>
+    <string name="config_save">Save configuration</string>
+    <string name="config_saved">Configuration saved</string>
+    <string name="config_edit">Edit</string>
+    <string name="config_collapse">Collapse</string>
+    <string name="config_not_configured">Sender email not set · Tap to configure</string>
+    <string name="config_recipient_count">%1$d recipient(s)</string>
+
+    <string name="keyword_title">Keyword rules</string>
+    <string name="keyword_forward_all">Forward all messages (no filtering)</string>
+    <string name="keyword_forward_all_subtitle">When off, only messages containing an enabled keyword are forwarded</string>
+    <string name="keyword_empty_warning">Keyword mode is on but no keyword is enabled. All messages will be blocked.</string>
+    <string name="keyword_add_placeholder">Add a keyword</string>
+    <string name="keyword_add">Add</string>
+    <string name="keyword_remove">Remove keyword</string>
+    <string name="keyword_hint">Chinese, Japanese and English keywords are matched with NFKC normalization</string>
+
+    <string name="slot_title">Monitored slots</string>
+    <string name="slot_subtitle">A message is forwarded only when both the slot and the keyword rule match (AND)</string>
+    <string name="slot_chip_sim">SIM %1$d (%2$s)</string>
+    <string name="slot_chip_esim">eSIM (%1$s)</string>
+    <string name="slot_chip_sim_plain">SIM %1$d</string>
+    <string name="slot_chip_esim_plain">eSIM</string>
+    <string name="slot_empty">No active SIM or eSIM detected</string>
+    <string name="slot_min_one_toast">Keep at least one slot selected</string>
+    <string name="slot_summary_count">%1$d of %2$d selected</string>
+
+    <string name="fallback_title">Notification fallback</string>
+    <string name="fallback_switch">Notification listener fallback</string>
+    <string name="fallback_subtitle">Catch RCS or rich messages from system SMS apps; duplicates are suppressed</string>
+    <string name="battery_title">Low battery alert</string>
+    <string name="battery_switch">Email me below %1$d%% battery</string>
+    <string name="battery_subtitle">At most one alert every 12 hours on the spare phone</string>
+    <string name="battery_percent_value">%1$d%%</string>
+    <string name="battery_test_button">Send low-battery test email</string>
+    <string name="battery_test_success">Low-battery test email sent</string>
+
+    <string name="language_title">Language</string>
+    <string name="language_follow_system">Follow system</string>
+    <string name="language_zh">简体中文</string>
+    <string name="language_ja">日本語</string>
+    <string name="language_en">English</string>
+
+    <string name="appearance_general_title">Appearance &amp; general</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_follow_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <string name="logs_title">Forwarding logs</string>
+    <string name="logs_empty">No forwarded messages yet</string>
+    <string name="log_status_pending">Pending</string>
+    <string name="log_status_sent">Sent</string>
+    <string name="log_status_failed">Failed</string>
+    <string name="log_retry">Retry</string>
+    <string name="log_clear">Clear logs</string>
+    <string name="log_cleared">Logs cleared</string>
+    <string name="log_refresh">Refresh</string>
+    <string name="log_keyword">Matched keyword</string>
+    <string name="log_keyword_none">All messages mode</string>
+    <string name="log_body_label">Message</string>
+    <string name="log_error">Error</string>
+    <string name="log_time_label">Received</string>
+    <string name="log_sim_label">SIM</string>
+    <string name="log_sender_label">From</string>
+
+    <string name="sim_unknown">Unknown SIM</string>
+    <string name="sim_slot">SIM %1$d</string>
+    <string name="sim_esim">eSIM</string>
+    <string name="unknown_number">Unknown number</string>
+
+    <string name="service_notification_channel">Forwarding service</string>
+    <string name="service_notification_title">Kuri is running</string>
+    <string name="service_notification_text">Watching incoming SMS and forwarding matches to your inbox</string>
+
+    <string name="date_time_pattern">yyyy-MM-dd HH:mm</string>
+    <string name="forward_footer">[%1$s · %2$s]</string>
+    <string name="test_mail_subject">Kuri test email</string>
+    <string name="test_mail_body">This is a test email from Kuri. Your SMTP configuration works correctly.</string>
+    <string name="low_battery_mail_subject">Kuri low battery alert</string>
+    <string name="low_battery_mail_body">The spare phone battery is at %1$d%%, below the configured %2$d%% alert threshold. Please charge it to keep verification-code forwarding running.</string>
+    <string name="low_battery_test_mail_subject">Kuri low battery test</string>
+    <string name="low_battery_test_mail_body">Test: configured threshold: %1$d%%, current battery: %2$d%%</string>
+
+    <string name="subject_title">Email subject</string>
+    <string name="subject_subtitle">Format: device name[slot/eSIM], for example Galaxy S22[SIM1]</string>
+    <string name="subject_mode_label">Subject type</string>
+    <string name="subject_device_name">Device name + slot</string>
+    <string name="subject_custom">Custom</string>
+    <string name="subject_custom_hint">Custom subject (blank falls back to device name)</string>
+    <string name="mail_subject_with_slot">%1$s[%2$s]</string>
+    <string name="mail_subject_slot_sim">SIM%1$d</string>
+    <string name="mail_subject_slot_esim">eSIM</string>
+
+    <string name="error_incomplete_config">Sender, 16-character App Password and at least one recipient are required</string>
+
+    <string name="cd_visibility">Toggle password visibility</string>
+    <string name="cd_delete">Delete</string>
+    <string name="cd_retry">Retry sending</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_version">Kuri %1$s</string>
+    <string name="settings_footer">Kuri %1$s · %2$s</string>
+    <string name="settings_open_source_value">Open Source on GitHub</string>
+    <string name="section_mail_title">Mail forwarding channel</string>
+    <string name="section_sms_title">SMS &amp; keyword rules</string>
+    <string name="section_system_title">Fallback &amp; low-battery guard</string>
+    <string name="section_appearance_title">Appearance &amp; general</string>
+    <string name="settings_mail_subtitle_connected">Connected to %1$s (%2$s)</string>
+    <string name="settings_mail_subtitle_missing">Sender email not configured</string>
+    <string name="settings_sms_subtitle_rules">%1$s · %2$d keywords enabled</string>
+    <string name="settings_sms_subtitle_all">%1$s · forward all messages</string>
+    <string name="settings_slots_all">All slots</string>
+    <string name="settings_system_subtitle">%1$s ·\nemail alert below %2$d%%</string>
+    <string name="settings_fallback_on">Notification listener on</string>
+    <string name="settings_fallback_off">Notification listener off</string>
+    <string name="settings_appearance_subtitle">%1$s · %2$s</string>
+    <string name="settings_status_configured">Configured</string>
+    <string name="settings_status_not_configured">Not configured</string>
+    <string name="settings_status_forward_all">Forward all</string>
+    <string name="settings_status_rules">%1$d rules</string>
+    <string name="settings_status_enabled">Enabled</string>
+    <string name="settings_status_disabled">Disabled</string>
+    <string name="system_permissions_title">System permissions</string>
+    <string name="about_version">Version</string>
+    <string name="about_developer">Developer</string>
+    <string name="about_license">License</string>
+    <string name="about_source">Source</string>
+    <string name="about_developer_value">yiaobang</string>
+    <string name="about_license_value">MIT License</string>
+    <string name="about_source_value">github.com/yiaobang/Kuri</string>
+</resources>

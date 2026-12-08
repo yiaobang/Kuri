@@ -1,0 +1,58 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp"
+    android:height="56dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <group
+        android:pivotX="32"
+        android:pivotY="32.3"
+        android:scaleX="1.32"
+        android:scaleY="1.32"
+        android:translateY="-0.3">
+        <!-- 柔和灰白胖包子脸 + 细腻描边 -->
+        <path
+            android:pathData="M13.5,35.5C13.5,29.5 15,25 15.5,19C15.8,16.5 18.2,15.5 20.2,17L25.5,21C29.5,20.2 34.5,20.2 38.5,21L43.8,17C45.8,15.5 48.2,16.5 48.5,19C49,25 50.5,29.5 50.5,35.5C50.5,43.8 43.2,48 32,48C20.8,48 13.5,43.8 13.5,35.5Z"
+            android:strokeWidth="1.14"
+            android:strokeColor="#FF3D6680"
+            android:strokeLineJoin="round" />
+        <!-- 左耳浅灰蓝内填充 -->
+        <path
+            android:fillColor="#FFA9CBE3"
+            android:pathData="M18.2,24.8L18.8,19.4L23.8,23.2Z" />
+        <!-- 右耳浅灰蓝内填充 -->
+        <path
+            android:fillColor="#FFA9CBE3"
+            android:pathData="M45.8,24.8L45.2,19.4L40.2,23.2Z" />
+        <!-- 左侧纤细短胡须 -->
+        <path
+            android:pathData="M16.5,36.2L9.5,35.6M17,39.8L10.5,41.2"
+            android:strokeWidth="1.02"
+            android:strokeColor="#FF3D6680"
+            android:strokeLineCap="round" />
+        <!-- 右侧纤细短胡须 -->
+        <path
+            android:pathData="M47.5,36.2L54.5,35.6M47,39.8L53.5,41.2"
+            android:strokeWidth="1.02"
+            android:strokeColor="#FF3D6680"
+            android:strokeLineCap="round" />
+        <!-- 左眼（小巧圆豆眼） -->
+        <path
+            android:fillColor="#FF3D6680"
+            android:pathData="M23.8,32.7A1.65,2.15 0 1,1 23.8,37A1.65,2.15 0 1,1 23.8,32.7Z" />
+        <!-- 右眼（小巧圆豆眼） -->
+        <path
+            android:fillColor="#FF3D6680"
+            android:pathData="M40.2,32.7A1.65,2.15 0 1,1 40.2,37A1.65,2.15 0 1,1 40.2,32.7Z" />
+        <!-- 倒三角小鼻子 -->
+        <path
+            android:fillColor="#FF3D6680"
+            android:pathData="M30.7,37.3H33.3L32,38.9Z" />
+        <!-- 纤细三瓣小猫嘴 -->
+        <path
+            android:pathData="M32,38.7V40.3M28.6,39.8C29.4,41.2 31.2,41.2 32,40.1C32.8,41.2 34.6,41.2 35.4,39.8"
+            android:strokeWidth="0.98"
+            android:strokeColor="#FF3D6680"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

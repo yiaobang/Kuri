@@ -57,6 +57,11 @@ class SettingsStore(context: Context) {
             Settings.DEFAULT_KEYWORDS
         },
         forwardAll = prefs.getBoolean(KEY_FORWARD_ALL, false),
+        selectedSubscriptionIds = if (prefs.contains(KEY_SELECTED_SLOTS)) {
+            parseSelectedSlots(prefs.getString(KEY_SELECTED_SLOTS, "").orEmpty())
+        } else {
+            null
+        },
         notificationFallback = prefs.getBoolean(KEY_NOTIFICATION_FALLBACK, false),
         lowBatteryAlert = prefs.getBoolean(KEY_LOW_BATTERY, true),
         lowBatteryPercent = clampPercent(
@@ -79,6 +84,14 @@ class SettingsStore(context: Context) {
             putString(KEY_RECIPIENTS, settings.recipients.joinToString("\n"))
             putString(KEY_KEYWORDS, encodeKeywords(settings.keywords))
             putBoolean(KEY_FORWARD_ALL, settings.forwardAll)
+            // A null selection must remove the key so "never configured"
+            // keeps meaning "monitor every available slot".
+            val selected = settings.selectedSubscriptionIds
+            if (selected == null) {
+                remove(KEY_SELECTED_SLOTS)
+            } else {
+                putString(KEY_SELECTED_SLOTS, selected.joinToString(","))
+            }
             putBoolean(KEY_NOTIFICATION_FALLBACK, settings.notificationFallback)
             putBoolean(KEY_LOW_BATTERY, settings.lowBatteryAlert)
             putInt(KEY_LOW_BATTERY_PERCENT, clampPercent(settings.lowBatteryPercent))
@@ -103,6 +116,12 @@ class SettingsStore(context: Context) {
         .map { it.trim() }
         .filter { it.isNotEmpty() && it.contains('@') }
         .distinct()
+
+    /** Stored as a comma-separated id list; blank payload means "all slots". */
+    private fun parseSelectedSlots(raw: String): Set<Int> = raw
+        .split(',')
+        .mapNotNull { it.trim().toIntOrNull() }
+        .toSet()
 
     private fun encodeKeywords(keywords: List<Keyword>): String {
         val array = JSONArray()
@@ -146,6 +165,7 @@ class SettingsStore(context: Context) {
         const val KEY_RECIPIENTS = "recipients"
         const val KEY_KEYWORDS = "keywords"
         const val KEY_FORWARD_ALL = "forward_all"
+        const val KEY_SELECTED_SLOTS = "selected_subscription_ids"
         const val KEY_NOTIFICATION_FALLBACK = "notification_fallback"
         const val KEY_LOW_BATTERY = "low_battery_alert"
         const val KEY_LOW_BATTERY_PERCENT = "low_battery_percent"

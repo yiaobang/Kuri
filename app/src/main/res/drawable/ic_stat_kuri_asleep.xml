@@ -1,0 +1,54 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <group
+        android:pivotX="32"
+        android:pivotY="32.3"
+        android:scaleX="1.32"
+        android:scaleY="1.32"
+        android:translateY="-0.3">
+        <!-- 纯白猫头轮廓（微加粗至 1.55） -->
+        <path
+            android:pathData="M13.5,35.5C13.5,29.5 15,25 15.5,19C15.8,16.5 18.2,15.5 20.2,17L25.5,21C29.5,20.2 34.5,20.2 38.5,21L43.8,17C45.8,15.5 48.2,16.5 48.5,19C49,25 50.5,29.5 50.5,35.5C50.5,43.8 43.2,48 32,48C20.8,48 13.5,43.8 13.5,35.5Z"
+            android:strokeWidth="1.55"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineJoin="round" />
+        <!-- 左侧纤细短胡须（1.4） -->
+        <path
+            android:pathData="M16.5,36.2L9.5,35.6M17,39.8L10.5,41.2"
+            android:strokeWidth="1.4"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+        <!-- 右侧纤细短胡须（1.4） -->
+        <path
+            android:pathData="M47.5,36.2L54.5,35.6M47,39.8L53.5,41.2"
+            android:strokeWidth="1.4"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+        <!-- 左眼（闭眼弧线 1.45） -->
+        <path
+            android:pathData="M21.6,34.8C22.7,36.3 24.9,36.3 26,34.8"
+            android:strokeWidth="1.45"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+        <!-- 右眼（闭眼弧线 1.45） -->
+        <path
+            android:pathData="M38,34.8C39.1,36.3 41.3,36.3 42.4,34.8"
+            android:strokeWidth="1.45"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round" />
+        <!-- 倒三角小鼻子 -->
+        <path
+            android:fillColor="#FFFFFFFF"
+            android:pathData="M30.7,37.3H33.3L32,38.9Z" />
+        <!-- 三瓣小猫嘴（1.35） -->
+        <path
+            android:pathData="M32,38.7V40.3M28.6,39.8C29.4,41.2 31.2,41.2 32,40.1C32.8,41.2 34.6,41.2 35.4,39.8"
+            android:strokeWidth="1.35"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

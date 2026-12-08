@@ -6,22 +6,34 @@
     <string name="nav_home">Home</string>
     <string name="nav_settings">Settings</string>
 
-    <string name="home_status_running">Forwarding service is running</string>
+    <string name="home_status_running">Gateway is running</string>
     <string name="home_status_paused">Forwarding is paused</string>
-    <string name="home_status_listening">Listening</string>
-    <string name="home_status_stopped">Paused</string>
-    <string name="home_status_pill_running">Running</string>
-    <string name="home_status_pill_paused">Paused</string>
-    <string name="home_forward_status_title">Forwarding status</string>
-    <string name="home_forward_status_subtitle">Start / pause</string>
-    <string name="home_channel_label">Sending via</string>
+    <string name="home_hero_subtitle">%1$s channel · %2$s</string>
+    <string name="home_slots_all">listening to all slots</string>
+    <string name="home_slots_some">listening to %1$s</string>
     <string name="home_total">Total forwarded</string>
     <string name="home_today">Today</string>
+    <string name="home_battery">Battery</string>
     <string name="home_recent">Recent forwards</string>
-    <string name="home_env_ready">All checks passed · Kuri is ready</string>
-    <string name="home_env_ready_short">Checks passed</string>
+    <string name="home_recent_count">Recent forwards (%1$d)</string>
+    <string name="home_env_all_ready">Permissions, whitelist and mail channel are all ready</string>
+    <string name="home_env_detail">Check details</string>
+    <string name="home_env_collapse">Collapse</string>
+    <string name="home_env_handle">Fix now</string>
+    <string name="home_env_pending_summary">%1$d item(s) still need setup (%2$s)</string>
+    <string name="home_env_pending_sms">SMS permission not granted</string>
+    <string name="home_env_pending_phone">Phone state permission not granted</string>
+    <string name="home_env_pending_battery">Battery whitelist not enabled</string>
+    <string name="home_env_pending_mail">Sender email not configured</string>
+    <string name="home_log_code">Code %1$s</string>
     <string name="home_empty_title">No forwards yet</string>
     <string name="home_empty_subtitle">Messages matching your rules will appear here</string>
+
+    <string name="time_just_now">Just now</string>
+    <string name="time_minutes_ago">%1$d min ago</string>
+    <string name="time_hours_ago">%1$d h ago</string>
+    <string name="time_days_ago">%1$d d ago</string>
+    <string name="list_separator">, </string>
 
     <string name="provider_gmail">Gmail</string>
     <string name="provider_qq">QQ Mail</string>
@@ -32,7 +44,6 @@
     <string name="status_phone_permission">Phone state permission (SIM / eSIM)</string>
     <string name="status_battery">Battery optimization whitelist</string>
     <string name="status_sms_permission_short">SMS permission</string>
-    <string name="status_sim_slot_short">SIM slot</string>
     <string name="status_battery_short">Battery whitelist</string>
     <string name="status_mail_short">Mail setup</string>
     <string name="status_notification_access">Notification access</string>
@@ -72,6 +83,16 @@
     <string name="keyword_add">Add</string>
     <string name="keyword_remove">Remove keyword</string>
     <string name="keyword_hint">Chinese, Japanese and English keywords are matched with NFKC normalization</string>
+
+    <string name="slot_title">Monitored slots</string>
+    <string name="slot_subtitle">A message is forwarded only when both the slot and the keyword rule match (AND)</string>
+    <string name="slot_chip_sim">SIM %1$d (%2$s)</string>
+    <string name="slot_chip_esim">eSIM (%1$s)</string>
+    <string name="slot_chip_sim_plain">SIM %1$d</string>
+    <string name="slot_chip_esim_plain">eSIM</string>
+    <string name="slot_empty">No active SIM or eSIM detected</string>
+    <string name="slot_min_one_toast">Keep at least one slot selected</string>
+    <string name="slot_summary_count">%1$d of %2$d selected</string>
 
     <string name="fallback_title">Notification fallback</string>
     <string name="fallback_switch">Notification listener fallback</string>
@@ -131,11 +152,14 @@
     <string name="low_battery_test_mail_body">Test: configured threshold: %1$d%%, current battery: %2$d%%</string>
 
     <string name="subject_title">Email subject</string>
-    <string name="subject_subtitle">Used as the subject of forwarded verification-code emails</string>
+    <string name="subject_subtitle">Format: device name[slot/eSIM], for example Galaxy S22[SIM1]</string>
     <string name="subject_mode_label">Subject type</string>
-    <string name="subject_device_model">Device model</string>
+    <string name="subject_device_name">Device name + slot</string>
     <string name="subject_custom">Custom</string>
-    <string name="subject_custom_hint">Custom subject (blank falls back to device model)</string>
+    <string name="subject_custom_hint">Custom subject (blank falls back to device name)</string>
+    <string name="mail_subject_with_slot">%1$s[%2$s]</string>
+    <string name="mail_subject_slot_sim">SIM%1$d</string>
+    <string name="mail_subject_slot_esim">eSIM</string>
 
     <string name="error_incomplete_config">Sender, 16-character App Password and at least one recipient are required</string>
 
@@ -146,14 +170,21 @@
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
     <string name="settings_version">Kuri %1$s</string>
-    <string name="section_mail_title">Email forwarding</string>
-    <string name="section_mail_desc">SMTP, subject and sender settings</string>
-    <string name="section_sms_title">Keyword rules</string>
-    <string name="section_sms_desc">Filtering, code recognition and keywords</string>
-    <string name="section_system_title">Notifications &amp; reminders</string>
-    <string name="section_system_desc">Notification access, low battery and threshold</string>
+    <string name="settings_footer">Kuri %1$s · %2$s</string>
+    <string name="settings_open_source_value">Open Source on GitHub</string>
+    <string name="section_mail_title">Mail forwarding channel</string>
+    <string name="section_sms_title">SMS &amp; keyword rules</string>
+    <string name="section_system_title">Fallback &amp; low-battery guard</string>
     <string name="section_appearance_title">Appearance &amp; general</string>
-    <string name="section_appearance_desc">Theme, language and interface preferences</string>
+    <string name="settings_mail_subtitle_connected">Connected to %1$s (%2$s)</string>
+    <string name="settings_mail_subtitle_missing">Sender email not configured</string>
+    <string name="settings_sms_subtitle_rules">%1$s · %2$d keywords enabled</string>
+    <string name="settings_sms_subtitle_all">%1$s · forward all messages</string>
+    <string name="settings_slots_all">All slots</string>
+    <string name="settings_system_subtitle">%1$s ·\nemail alert below %2$d%%</string>
+    <string name="settings_fallback_on">Notification listener on</string>
+    <string name="settings_fallback_off">Notification listener off</string>
+    <string name="settings_appearance_subtitle">%1$s · %2$s</string>
     <string name="settings_status_configured">Configured</string>
     <string name="settings_status_not_configured">Not configured</string>
     <string name="settings_status_forward_all">Forward all</string>

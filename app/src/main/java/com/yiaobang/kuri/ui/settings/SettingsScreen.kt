@@ -16,12 +16,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -46,13 +47,13 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -67,27 +68,33 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.yiaobang.kuri.BuildConfig
 import com.yiaobang.kuri.R
 import com.yiaobang.kuri.data.MailProvider
 import com.yiaobang.kuri.data.MailSubjectMode
 import com.yiaobang.kuri.data.Settings
 import com.yiaobang.kuri.data.ThemeMode
-import com.yiaobang.kuri.ui.components.KuriTextField
+import com.yiaobang.kuri.sms.SlotFilter
 import com.yiaobang.kuri.ui.components.KeywordSection
+import com.yiaobang.kuri.ui.components.KuriTextField
 import com.yiaobang.kuri.ui.components.PasswordObfuscation
 import com.yiaobang.kuri.ui.components.SectionHeading
+import com.yiaobang.kuri.ui.components.SlotFilterSection
 import com.yiaobang.kuri.ui.components.StatusPill
 import com.yiaobang.kuri.ui.components.StatusPillTone
 import com.yiaobang.kuri.ui.components.StatusRow
+import com.yiaobang.kuri.ui.components.joinLabels
+import com.yiaobang.kuri.ui.components.slotShortLabel
 import com.yiaobang.kuri.ui.theme.KuriTheme as AppTheme
+import com.yiaobang.kuri.util.LocaleManager
 
 @Composable
 fun SettingsRoute(
@@ -106,6 +113,11 @@ fun SettingsRoute(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect -> snackbarHostState.showSnackbar(effect.text) }
+    }
+    // The slot list is live platform state: re-read it whenever the page that
+    // edits it becomes visible, so a card pulled out in the meantime is dropped.
+    LaunchedEffect(section) {
+        if (section == SettingsSection.SMS) viewModel.refreshSlots()
     }
 
     if (section == null) {
@@ -132,6 +144,7 @@ fun SettingsRoute(
         onToggleKeyword = viewModel::onToggleKeyword,
         onRemoveKeyword = viewModel::onRemoveKeyword,
         onAddKeyword = viewModel::onAddKeyword,
+        onToggleSlot = viewModel::onToggleSlot,
         onNotificationFallbackChange = viewModel::onNotificationFallbackChange,
         onLowBatteryChange = viewModel::onLowBatteryChange,
         onLowBatteryPercentChange = viewModel::onLowBatteryPercentChange,
@@ -151,20 +164,16 @@ fun SettingsRoute(
     )
 }
 
+/* -------------------------------------------------------------------------- */
+/* Settings home: flat, card-free list                                        */
+/* -------------------------------------------------------------------------- */
+
 @Composable
 private fun SettingsHomeScreen(
     uiState: SettingsUiState,
     modifier: Modifier = Modifier,
     onOpenSection: (SettingsSection) -> Unit,
 ) {
-    val context = LocalContext.current
-    val version = remember(context) {
-        runCatching {
-            @Suppress("DEPRECATION")
-            context.packageManager.getPackageInfo(context.packageName, 0).versionName
-        }.getOrNull().orEmpty().ifBlank { "-" }
-    }
-
     Box(modifier = modifier.fillMaxSize()) {
         Column(
             modifier = Modifier
@@ -177,18 +186,20 @@ private fun SettingsHomeScreen(
         ) {
             val sections = SettingsSection.entries
             sections.forEachIndexed { index, section ->
-                val status = sectionStatus(section, uiState)
                 SectionEntryRow(
                     section = section,
-                    status = status.text,
-                    tone = status.tone,
+                    uiState = uiState,
                     onClick = { onOpenSection(section) },
                 )
                 if (index < sections.lastIndex) ThinDivider()
             }
         }
         Text(
-            text = stringResource(R.string.settings_version, version),
+            text = stringResource(
+                R.string.settings_footer,
+                BuildConfig.VERSION_NAME,
+                stringResource(R.string.settings_open_source_value),
+            ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier
@@ -201,15 +212,14 @@ private fun SettingsHomeScreen(
 @Composable
 private fun SectionEntryRow(
     section: SettingsSection,
-    status: String,
-    tone: StatusPillTone,
+    uiState: SettingsUiState,
     onClick: () -> Unit,
 ) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 4.dp, vertical = 14.dp),
+            .padding(horizontal = 4.dp, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -220,23 +230,24 @@ private fun SectionEntryRow(
         )
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = stringResource(section.titleRes),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                Spacer(Modifier.width(8.dp))
-                StatusPill(text = status, tone = tone)
-            }
-            Spacer(Modifier.height(2.dp))
             Text(
-                text = stringResource(section.descriptionRes),
+                text = stringResource(section.titleRes),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Spacer(Modifier.height(3.dp))
+            Text(
+                text = sectionSubtitle(section, uiState),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                // Two lines so the longest dynamic subtitle
+                // ("通知监听已开启 · 低于 15% 邮件告警") is never clipped.
                 maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
+        Spacer(Modifier.width(8.dp))
+        SectionTrailing(section = section, uiState = uiState)
         Spacer(Modifier.width(4.dp))
         Icon(
             imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
@@ -248,6 +259,129 @@ private fun SectionEntryRow(
 }
 
 @Composable
+private fun SectionTrailing(section: SettingsSection, uiState: SettingsUiState) {
+    when (section) {
+        SettingsSection.MAIL -> StatusPill(
+            text = stringResource(
+                if (uiState.configComplete) R.string.settings_status_configured
+                else R.string.settings_status_not_configured,
+            ),
+            tone = if (uiState.configComplete) StatusPillTone.Positive else StatusPillTone.Warning,
+        )
+
+        SettingsSection.SMS -> StatusPill(
+            text = if (uiState.forwardAll) {
+                stringResource(R.string.settings_status_forward_all)
+            } else {
+                stringResource(R.string.settings_status_rules, uiState.keywords.count { it.enabled })
+            },
+            tone = StatusPillTone.Neutral,
+        )
+
+        SettingsSection.SYSTEM -> StatusPill(
+            text = stringResource(
+                if (uiState.notificationFallback || uiState.lowBatteryAlert) {
+                    R.string.settings_status_enabled
+                } else {
+                    R.string.settings_status_disabled
+                },
+            ),
+            tone = if (uiState.notificationFallback || uiState.lowBatteryAlert) {
+                StatusPillTone.Positive
+            } else {
+                StatusPillTone.Warning
+            },
+        )
+
+        // Appearance shows the plain theme name instead of a capsule.
+        SettingsSection.APPEARANCE -> Text(
+            text = themeLabel(uiState.themeMode),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+@Composable
+private fun sectionSubtitle(section: SettingsSection, uiState: SettingsUiState): String =
+    when (section) {
+        SettingsSection.MAIL -> if (uiState.configComplete) {
+            stringResource(
+                R.string.settings_mail_subtitle_connected,
+                providerName(uiState.provider),
+                maskEmail(uiState.senderEmail),
+            )
+        } else {
+            stringResource(R.string.settings_mail_subtitle_missing)
+        }
+
+        SettingsSection.SMS -> {
+            val scope = slotScopeText(uiState)
+            if (uiState.forwardAll) {
+                stringResource(R.string.settings_sms_subtitle_all, scope)
+            } else {
+                stringResource(
+                    R.string.settings_sms_subtitle_rules,
+                    scope,
+                    uiState.keywords.count { it.enabled },
+                )
+            }
+        }
+
+        SettingsSection.SYSTEM -> stringResource(
+            R.string.settings_system_subtitle,
+            stringResource(
+                if (uiState.notificationFallback) R.string.settings_fallback_on
+                else R.string.settings_fallback_off,
+            ),
+            uiState.lowBatteryPercent,
+        )
+
+        SettingsSection.APPEARANCE -> stringResource(
+            R.string.settings_appearance_subtitle,
+            themeLabel(uiState.themeMode),
+            languageLabel(uiState.languageTag),
+        )
+    }
+
+/** "全部卡槽" or the joined labels of the currently selected slots. */
+@Composable
+private fun slotScopeText(uiState: SettingsUiState): String {
+    val available = uiState.availableSlots.map { it.subscriptionId }.toSet()
+    if (available.isEmpty() || SlotFilter.isAllSelected(uiState.selectedSubscriptionIds, available)) {
+        return stringResource(R.string.settings_slots_all)
+    }
+    val labels = uiState.availableSlots
+        .filter { it.subscriptionId in uiState.selectedSubscriptionIds }
+        .map { slotShortLabel(it) }
+    return joinLabels(labels)
+}
+
+@Composable
+private fun themeLabel(mode: ThemeMode): String = stringResource(
+    when (mode) {
+        ThemeMode.SYSTEM -> R.string.theme_follow_system
+        ThemeMode.LIGHT -> R.string.theme_light
+        ThemeMode.DARK -> R.string.theme_dark
+    }
+)
+
+@Composable
+private fun languageLabel(tag: String): String {
+    // The subtitle should name the language actually in use, so an empty tag
+    // (no in-app override) is resolved against the system locale first.
+    val effective = tag.ifBlank { LocaleManager.effectiveTag() }
+    return stringResource(
+        when {
+            effective.startsWith("zh") -> R.string.language_zh
+            effective.startsWith("ja") -> R.string.language_ja
+            effective.startsWith("en") -> R.string.language_en
+            else -> R.string.language_follow_system
+        }
+    )
+}
+
+@Composable
 private fun sectionIcon(section: SettingsSection): ImageVector = when (section) {
     SettingsSection.MAIL -> Icons.Outlined.MailOutline
     SettingsSection.SMS -> Icons.AutoMirrored.Outlined.List
@@ -255,51 +389,9 @@ private fun sectionIcon(section: SettingsSection): ImageVector = when (section) 
     SettingsSection.APPEARANCE -> Icons.Outlined.Settings
 }
 
-private data class SectionStatus(val text: String, val tone: StatusPillTone)
-
-@Composable
-private fun sectionStatus(section: SettingsSection, uiState: SettingsUiState): SectionStatus = when (section) {
-    SettingsSection.MAIL -> SectionStatus(
-        text = stringResource(
-            if (uiState.configComplete) R.string.settings_status_configured
-            else R.string.settings_status_not_configured,
-        ),
-        tone = if (uiState.configComplete) StatusPillTone.Positive else StatusPillTone.Warning,
-    )
-
-    SettingsSection.SMS -> SectionStatus(
-        text = if (uiState.forwardAll) {
-            stringResource(R.string.settings_status_forward_all)
-        } else {
-            stringResource(R.string.settings_status_rules, uiState.keywords.count { it.enabled })
-        },
-        tone = StatusPillTone.Neutral,
-    )
-
-    SettingsSection.SYSTEM -> SectionStatus(
-        text = stringResource(
-            if (uiState.notificationFallback || uiState.lowBatteryAlert) {
-                R.string.settings_status_enabled
-            } else {
-                R.string.settings_status_disabled
-            },
-        ),
-        tone = if (uiState.notificationFallback || uiState.lowBatteryAlert) {
-            StatusPillTone.Positive
-        } else {
-            StatusPillTone.Warning
-        },
-    )
-
-    SettingsSection.APPEARANCE -> SectionStatus(
-        text = when (uiState.themeMode) {
-            ThemeMode.SYSTEM -> stringResource(R.string.theme_follow_system)
-            ThemeMode.LIGHT -> stringResource(R.string.theme_light)
-            ThemeMode.DARK -> stringResource(R.string.theme_dark)
-        },
-        tone = StatusPillTone.Neutral,
-    )
-}
+/* -------------------------------------------------------------------------- */
+/* Detail subpages                                                            */
+/* -------------------------------------------------------------------------- */
 
 @Composable
 private fun SettingsDetailScreen(
@@ -317,6 +409,7 @@ private fun SettingsDetailScreen(
     onToggleKeyword: (String) -> Unit,
     onRemoveKeyword: (String) -> Unit,
     onAddKeyword: (String) -> Unit,
+    onToggleSlot: (Int) -> Unit,
     onNotificationFallbackChange: (Boolean) -> Unit,
     onLowBatteryChange: (Boolean) -> Unit,
     onLowBatteryPercentChange: (Int) -> Unit,
@@ -340,6 +433,9 @@ private fun SettingsDetailScreen(
                 .widthIn(max = 640.dp)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
+                // The bottom navigation bar is hidden on a subpage, so the
+                // content owns the system navigation inset itself.
+                .navigationBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
@@ -363,6 +459,12 @@ private fun SettingsDetailScreen(
                 }
 
                 SettingsSection.SMS -> Column {
+                    SlotFilterSection(
+                        slots = uiState.availableSlots,
+                        selectedIds = uiState.selectedSubscriptionIds,
+                        onToggle = onToggleSlot,
+                    )
+                    ThinDivider(modifier = Modifier.padding(vertical = 16.dp))
                     KeywordSection(
                         keywords = uiState.keywords,
                         forwardAll = uiState.forwardAll,
@@ -515,7 +617,14 @@ private fun NotificationsSection(
                 )
                 Slider(
                     state = sliderState,
-                    onValueChange = { onLowBatteryPercentChange(percentageFromSlider(it)) },
+                    // The state-based Slider does NOT write the dragged value back
+                    // into `state` when an onValueChange callback is supplied — it
+                    // only notifies. Without this assignment the remembered state
+                    // keeps its initial value and the thumb never moves.
+                    onValueChange = { value ->
+                        sliderState.value = value
+                        onLowBatteryPercentChange(percentageFromSlider(value))
+                    },
                     onValueChangeFinished = onLowBatteryPercentChangeFinished,
                     colors = SliderDefaults.colors(
                         thumbColor = MaterialTheme.colorScheme.primary,
@@ -648,7 +757,7 @@ private fun MailSubjectSection(
     onCustomSubjectChange: (String) -> Unit,
 ) {
     val options = listOf(
-        MailSubjectMode.DEVICE_MODEL to stringResource(R.string.subject_device_model),
+        MailSubjectMode.DEVICE_MODEL to stringResource(R.string.subject_device_name),
         MailSubjectMode.CUSTOM to stringResource(R.string.subject_custom),
     )
     val currentLabel = options.first { it.first == mode }.second
@@ -710,21 +819,18 @@ private fun AppearanceSettingsSection(
         "ja" to stringResource(R.string.language_ja),
         "en" to stringResource(R.string.language_en),
     )
-    val themeLabel = themeOptions.first { it.first == themeMode }.second
-    val languageLabel = languageOptions.firstOrNull { it.first == languageTag }?.second
-        ?: languageOptions.first().second
 
     Column(modifier = modifier.fillMaxWidth()) {
         ValueSelectorRow(
             label = stringResource(R.string.theme_title),
-            currentValue = themeLabel,
+            currentValue = themeLabel(themeMode),
             options = themeOptions,
             onSelect = onThemeModeChange,
         )
         ThinDivider(modifier = Modifier.padding(vertical = 12.dp))
         ValueSelectorRow(
             label = stringResource(R.string.language_title),
-            currentValue = languageLabel,
+            currentValue = languageLabel(languageTag),
             options = languageOptions,
             onSelect = onLanguageChange,
         )
@@ -886,6 +992,7 @@ private fun SmtpSheetContent(
         modifier = modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
+            .navigationBarsPadding()
             .padding(horizontal = 20.dp)
             .padding(bottom = 28.dp),
     ) {

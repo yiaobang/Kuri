@@ -68,11 +68,14 @@ class ForwardingService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val enabled = wasUserEnabled()
         // Enter foreground first so the service always satisfies the FGS contract.
-        startInForeground()
+        // The icon mirrors the real gateway state: awake while forwarding is on,
+        // asleep for the short window where the switch is already off.
+        startInForeground(awake = enabled)
         // Manual-control guarantee: if the master switch is off (or was flipped
         // off before a sticky restart replayed this service), leave immediately.
-        if (!wasUserEnabled()) {
+        if (!enabled) {
             stopForegroundAndSelf()
             return START_NOT_STICKY
         }
@@ -87,8 +90,8 @@ class ForwardingService : Service() {
         getSharedPreferences(ENABLED_PROBE, Context.MODE_PRIVATE)
             .getBoolean(KEY_ENABLED, false)
 
-    private fun startInForeground() {
-        val notification = buildNotification()
+    private fun startInForeground(awake: Boolean) {
+        val notification = buildNotification(awake)
         ServiceCompat.startForeground(
             this,
             NOTIFICATION_ID,
@@ -97,9 +100,11 @@ class ForwardingService : Service() {
         )
     }
 
-    private fun buildNotification(): Notification =
+    private fun buildNotification(awake: Boolean): Notification =
         NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_notification)
+            .setSmallIcon(
+                if (awake) R.drawable.ic_stat_kuri_awake else R.drawable.ic_stat_kuri_asleep,
+            )
             .setContentTitle(getString(R.string.service_notification_title))
             .setContentText(getString(R.string.service_notification_text))
             .setPriority(NotificationCompat.PRIORITY_MIN)

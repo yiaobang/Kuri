@@ -6,22 +6,34 @@
     <string name="nav_home">概览</string>
     <string name="nav_settings">设置</string>
 
-    <string name="home_status_running">转发服务运行中</string>
+    <string name="home_status_running">网关运行中</string>
     <string name="home_status_paused">转发已暂停</string>
-    <string name="home_status_listening">监听中</string>
-    <string name="home_status_stopped">已暂停</string>
-    <string name="home_status_pill_running">运行中</string>
-    <string name="home_status_pill_paused">已暂停</string>
-    <string name="home_forward_status_title">转发状态</string>
-    <string name="home_forward_status_subtitle">启动 / 暂停</string>
-    <string name="home_channel_label">发件通道</string>
+    <string name="home_hero_subtitle">%1$s 通道 · %2$s</string>
+    <string name="home_slots_all">监听全部卡槽</string>
+    <string name="home_slots_some">监听 %1$s</string>
     <string name="home_total">累计转发</string>
-    <string name="home_today">今日</string>
+    <string name="home_today">今日转发</string>
+    <string name="home_battery">当前电量</string>
     <string name="home_recent">最近转发</string>
-    <string name="home_env_ready">环境就绪 · Kuri 已准备好</string>
-    <string name="home_env_ready_short">环境自检已通过</string>
+    <string name="home_recent_count">最近转发 (%1$d)</string>
+    <string name="home_env_all_ready">权限、白名单与发件通道均已就绪</string>
+    <string name="home_env_detail">检查详情</string>
+    <string name="home_env_collapse">收起</string>
+    <string name="home_env_handle">去处理</string>
+    <string name="home_env_pending_summary">尚有 %1$d 项配置待完成（%2$s）</string>
+    <string name="home_env_pending_sms">短信权限未授权</string>
+    <string name="home_env_pending_phone">手机状态权限未授权</string>
+    <string name="home_env_pending_battery">电池白名单未开启</string>
+    <string name="home_env_pending_mail">发件邮箱未配置</string>
+    <string name="home_log_code">验证码 %1$s</string>
     <string name="home_empty_title">暂无转发记录</string>
     <string name="home_empty_subtitle">命中规则的短信会显示在这里</string>
+
+    <string name="time_just_now">刚刚</string>
+    <string name="time_minutes_ago">%1$d 分钟前</string>
+    <string name="time_hours_ago">%1$d 小时前</string>
+    <string name="time_days_ago">%1$d 天前</string>
+    <string name="list_separator">、</string>
 
     <string name="provider_gmail">Gmail</string>
     <string name="provider_qq">QQ 邮箱</string>
@@ -32,7 +44,6 @@
     <string name="status_phone_permission">手机状态权限（识别卡槽 / eSIM）</string>
     <string name="status_battery">电池优化白名单</string>
     <string name="status_sms_permission_short">短信权限</string>
-    <string name="status_sim_slot_short">卡槽状态</string>
     <string name="status_battery_short">电池白名单</string>
     <string name="status_mail_short">邮箱配置</string>
     <string name="status_notification_access">通知使用权</string>
@@ -72,6 +83,16 @@
     <string name="keyword_add">添加</string>
     <string name="keyword_remove">删除关键词</string>
     <string name="keyword_hint">支持中 / 日 / 英关键词，并做 NFKC 归一化匹配</string>
+
+    <string name="slot_title">监听卡槽</string>
+    <string name="slot_subtitle">卡槽与关键词规则需同时满足（AND）才会转发</string>
+    <string name="slot_chip_sim">SIM %1$d (%2$s)</string>
+    <string name="slot_chip_esim">eSIM (%1$s)</string>
+    <string name="slot_chip_sim_plain">SIM %1$d</string>
+    <string name="slot_chip_esim_plain">eSIM</string>
+    <string name="slot_empty">未检测到可用的 SIM / eSIM</string>
+    <string name="slot_min_one_toast">至少保留 1 张卡处于选中状态</string>
+    <string name="slot_summary_count">已选 %1$d / %2$d</string>
 
     <string name="fallback_title">通知兜底</string>
     <string name="fallback_switch">启用通知监听兜底</string>
@@ -131,11 +152,14 @@
     <string name="low_battery_test_mail_body">测试:当前设定的阈值:%1$d%%,当前电量%2$d%%</string>
 
     <string name="subject_title">邮件标题</string>
-    <string name="subject_subtitle">转发验证码邮件时使用的标题</string>
+    <string name="subject_subtitle">格式：设备名称[卡槽/eSIM]，例如 Galaxy S22[SIM1]</string>
     <string name="subject_mode_label">标题形式</string>
-    <string name="subject_device_model">设备型号</string>
+    <string name="subject_device_name">设备名称 + 卡槽</string>
     <string name="subject_custom">自定义</string>
-    <string name="subject_custom_hint">自定义标题（留空则使用设备型号）</string>
+    <string name="subject_custom_hint">自定义标题（留空则使用设备名称）</string>
+    <string name="mail_subject_with_slot">%1$s[%2$s]</string>
+    <string name="mail_subject_slot_sim">SIM%1$d</string>
+    <string name="mail_subject_slot_esim">eSIM</string>
 
     <string name="error_incomplete_config">请填写发件邮箱、16 位应用专用密码和至少一个收件邮箱</string>
 
@@ -146,17 +170,24 @@
     <string name="settings_title">设置</string>
     <string name="settings_back">返回</string>
     <string name="settings_version">Kuri %1$s</string>
-    <string name="section_mail_title">邮件转发</string>
-    <string name="section_mail_desc">SMTP 配置、邮件标题、发件设置</string>
-    <string name="section_sms_title">关键词规则</string>
-    <string name="section_sms_desc">短信过滤、验证码识别、关键词管理</string>
-    <string name="section_system_title">通知与提醒</string>
-    <string name="section_system_desc">通知监听、低电量提醒、提醒阈值</string>
+    <string name="settings_footer">Kuri %1$s · %2$s</string>
+    <string name="settings_open_source_value">Open Source on GitHub</string>
+    <string name="section_mail_title">邮件转发通道</string>
+    <string name="section_sms_title">短信与关键词规则</string>
+    <string name="section_system_title">监听兜底与低电量守护</string>
     <string name="section_appearance_title">外观与常规</string>
-    <string name="section_appearance_desc">主题、语言、界面偏好</string>
+    <string name="settings_mail_subtitle_connected">已连接 %1$s (%2$s)</string>
+    <string name="settings_mail_subtitle_missing">未配置发件邮箱</string>
+    <string name="settings_sms_subtitle_rules">%1$s · 已启用 %2$d 个关键词</string>
+    <string name="settings_sms_subtitle_all">%1$s · 转发全部短信</string>
+    <string name="settings_slots_all">全部卡槽</string>
+    <string name="settings_system_subtitle">%1$s ·\n低于 %2$d%% 邮件告警</string>
+    <string name="settings_fallback_on">通知监听已开启</string>
+    <string name="settings_fallback_off">通知监听已关闭</string>
+    <string name="settings_appearance_subtitle">%1$s · %2$s</string>
     <string name="settings_status_configured">已配置</string>
     <string name="settings_status_not_configured">未配置</string>
-    <string name="settings_status_forward_all">转发全部</string>
+    <string name="settings_status_forward_all">全部转发</string>
     <string name="settings_status_rules">%1$d 条规则</string>
     <string name="settings_status_enabled">已启用</string>
     <string name="settings_status_disabled">未启用</string>
