@@ -1,24 +1,18 @@
 package com.yiaobang.kuri.ui
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.outlined.Home as OutlinedHome
-import androidx.compose.material.icons.outlined.Settings as OutlinedSettings
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -29,7 +23,6 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -38,18 +31,19 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yiaobang.kuri.R
+import com.yiaobang.kuri.ui.components.StatusPill
+import com.yiaobang.kuri.ui.components.StatusPillTone
 import com.yiaobang.kuri.ui.home.HomeRoute
 import com.yiaobang.kuri.ui.home.HomeViewModel
 import com.yiaobang.kuri.ui.settings.SettingsRoute
+import com.yiaobang.kuri.ui.settings.SettingsSection
 import com.yiaobang.kuri.ui.settings.SettingsViewModel
-import com.yiaobang.kuri.ui.theme.KuriTheme
 
 @Composable
 fun KuriApp(
@@ -61,21 +55,52 @@ fun KuriApp(
     onOpenBatterySettings: () -> Unit = {},
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    // 0 = settings home; 1..N = the matching SettingsSection page.
+    var settingsPage by rememberSaveable { mutableIntStateOf(0) }
+    // Where a settings subpage should return to: 0 = overview, 1 = settings home.
+    var settingsReturnTab by rememberSaveable { mutableIntStateOf(1) }
+    val settingsSection = SettingsSection.fromPage(settingsPage)
+    val isSettingsDetail = selectedTab == 1 && settingsSection != null
     val snackbarHostState = remember { SnackbarHostState() }
 
+    val selectTab: (Int) -> Unit = { tab ->
+        selectedTab = tab
+        settingsPage = 0
+        settingsReturnTab = tab
+    }
+    val openSettingsSection: (SettingsSection, Int) -> Unit = { section, fromTab ->
+        settingsReturnTab = fromTab
+        settingsPage = SettingsSection.pageOf(section)
+        selectedTab = 1
+    }
+    val backFromSettings: () -> Unit = {
+        val target = settingsReturnTab
+        settingsPage = 0
+        selectedTab = target
+    }
+
+    // A subpage consumes the hardware back key and returns to its origin.
+    BackHandler(enabled = isSettingsDetail) {
+        backFromSettings()
+    }
+
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val useRail = maxWidth >= 600.dp
+        val useRail = maxWidth >= 600.dp && !isSettingsDetail
         if (useRail) {
             Row {
-                KuriRail(selectedTab) { selectedTab = it }
+                KuriRail(selectedTab, selectTab)
                 KuriContent(
                     selectedTab = selectedTab,
+                    settingsSection = settingsSection,
                     homeViewModel = homeViewModel,
                     settingsViewModel = settingsViewModel,
                     snackbarHostState = snackbarHostState,
                     modifier = Modifier.weight(1f),
                     showBottomBar = false,
-                    onSelectTab = { selectedTab = it },
+                    onSelectTab = selectTab,
+                    onOpenSettingsSection = { section -> openSettingsSection(section, 1) },
+                    onOpenSettingsSectionFromHome = { section -> openSettingsSection(section, 0) },
+                    onBackFromSettings = backFromSettings,
                     onRequestSmsPermission = onRequestSmsPermission,
                     onRequestPhonePermission = onRequestPhonePermission,
                     onOpenBatterySettings = onOpenBatterySettings,
@@ -84,12 +109,16 @@ fun KuriApp(
         } else {
             KuriContent(
                 selectedTab = selectedTab,
+                settingsSection = settingsSection,
                 homeViewModel = homeViewModel,
                 settingsViewModel = settingsViewModel,
                 snackbarHostState = snackbarHostState,
                 modifier = Modifier.fillMaxSize(),
-                showBottomBar = true,
-                onSelectTab = { selectedTab = it },
+                showBottomBar = !isSettingsDetail,
+                onSelectTab = selectTab,
+                onOpenSettingsSection = { section -> openSettingsSection(section, 1) },
+                onOpenSettingsSectionFromHome = { section -> openSettingsSection(section, 0) },
+                onBackFromSettings = backFromSettings,
                 onRequestSmsPermission = onRequestSmsPermission,
                 onRequestPhonePermission = onRequestPhonePermission,
                 onOpenBatterySettings = onOpenBatterySettings,
@@ -100,8 +129,8 @@ fun KuriApp(
 
 @Composable
 private fun tabIcon(selectedTab: Int, index: Int): ImageVector = when (index) {
-    0 -> if (selectedTab == index) Icons.Filled.Home else Icons.Outlined.OutlinedHome
-    else -> if (selectedTab == index) Icons.Filled.Settings else Icons.Outlined.OutlinedSettings
+    0 -> if (selectedTab == 0) Icons.Filled.Home else Icons.Outlined.Home
+    else -> if (selectedTab == 1) Icons.Filled.Settings else Icons.Outlined.Settings
 }
 
 @Composable
@@ -132,12 +161,16 @@ private fun KuriRail(selectedTab: Int, onSelect: (Int) -> Unit) {
 @Composable
 private fun KuriContent(
     selectedTab: Int,
+    settingsSection: SettingsSection?,
     homeViewModel: HomeViewModel,
     settingsViewModel: SettingsViewModel,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
     showBottomBar: Boolean = true,
     onSelectTab: (Int) -> Unit = {},
+    onOpenSettingsSection: (SettingsSection) -> Unit = {},
+    onOpenSettingsSectionFromHome: (SettingsSection) -> Unit = {},
+    onBackFromSettings: () -> Unit = {},
     onRequestSmsPermission: () -> Unit = {},
     onRequestPhonePermission: () -> Unit = {},
     onOpenBatterySettings: () -> Unit = {},
@@ -145,64 +178,43 @@ private fun KuriContent(
     // Read-only observation for the top-bar badge; ViewModel state is untouched.
     val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val listening = homeUiState.enabled
+    val isSettingsDetail = selectedTab == 1 && settingsSection != null
 
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = {
-                    Column {
-                        Text(
-                            text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.titleLarge,
-                        )
-                        Text(
-                            text = stringResource(R.string.subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                },
-                actions = {
-                    val badgeContainer = if (listening) {
-                        KuriTheme.colors.successContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceVariant
-                    }
-                    val badgeContent = if (listening) {
-                        KuriTheme.colors.onSuccessContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    }
-                    val dotColor = if (listening) {
-                        KuriTheme.colors.success
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = badgeContainer,
-                        border = BorderStroke(1.dp, dotColor.copy(alpha = 0.35f)),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Box(
-                                Modifier
-                                    .size(6.dp)
-                                    .background(dotColor, CircleShape),
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(
-                                    if (listening) R.string.home_status_listening
-                                    else R.string.home_status_stopped
-                                ),
-                                style = MaterialTheme.typography.labelSmall,
-                                color = badgeContent,
+                navigationIcon = {
+                    if (isSettingsDetail) {
+                        IconButton(onClick = onBackFromSettings) {
+                            Icon(
+                                Icons.AutoMirrored.Outlined.ArrowBack,
+                                contentDescription = stringResource(R.string.settings_back),
                             )
                         }
+                    }
+                },
+                title = {
+                    Text(
+                        text = stringResource(
+                            when {
+                                isSettingsDetail -> settingsSection!!.titleRes
+                                selectedTab == 0 -> R.string.nav_home
+                                else -> R.string.settings_title
+                            },
+                        ),
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                },
+                actions = {
+                    if (selectedTab == 0) {
+                        StatusPill(
+                            text = stringResource(
+                                if (listening) R.string.home_status_pill_running
+                                else R.string.home_status_pill_paused,
+                            ),
+                            tone = if (listening) StatusPillTone.Positive else StatusPillTone.Neutral,
+                        )
                     }
                 },
             )
@@ -242,12 +254,27 @@ private fun KuriContent(
                 onRequestSmsPermission = onRequestSmsPermission,
                 onRequestPhonePermission = onRequestPhonePermission,
                 onOpenBatterySettings = onOpenBatterySettings,
+                onOpenMailService = {
+                    // Environment check needs the dedicated mail subpage, not the hub.
+                    onOpenSettingsSectionFromHome(SettingsSection.MAIL)
+                },
+                onOpenSystem = {
+                    onOpenSettingsSectionFromHome(SettingsSection.SYSTEM)
+                },
             )
 
             else -> SettingsRoute(
                 viewModel = settingsViewModel,
                 snackbarHostState = snackbarHostState,
                 modifier = Modifier.padding(innerPadding),
+                section = settingsSection,
+                smsGranted = homeUiState.smsGranted,
+                phoneGranted = homeUiState.phoneGranted,
+                batteryExempt = homeUiState.batteryExempt,
+                onOpenSection = onOpenSettingsSection,
+                onRequestSmsPermission = onRequestSmsPermission,
+                onRequestPhonePermission = onRequestPhonePermission,
+                onOpenBatterySettings = onOpenBatterySettings,
             )
         }
     }

@@ -5,7 +5,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.AssistChip
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -45,41 +46,54 @@ fun ForwardLogItem(
     )
     val keywordLabel = log.matchedKeyword ?: stringResource(R.string.log_keyword_none)
 
-    KuriCard(modifier = modifier) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = "${stringResource(R.string.log_sender_label)}: ${log.sender}",
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f),
-                )
-                AssistChip(onClick = {}, label = { Text(statusLabel) })
-            }
-            Spacer(Modifier.height(4.dp))
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "${stringResource(R.string.log_sim_label)}: ${log.simLabel}    " +
-                    "${stringResource(R.string.log_time_label)}: $time",
-                style = MaterialTheme.typography.bodySmall,
+                text = "${stringResource(R.string.log_sender_label)}: ${log.sender}",
+                style = MaterialTheme.typography.titleSmall,
+                modifier = Modifier.weight(1f),
             )
-            Text(
-                text = "${stringResource(R.string.log_keyword)}: $keywordLabel",
-                style = MaterialTheme.typography.bodySmall,
+            StatusPill(
+                text = statusLabel,
+                tone = when (log.status) {
+                    ForwardStatus.SENT -> StatusPillTone.Positive
+                    ForwardStatus.PENDING -> StatusPillTone.Warning
+                    ForwardStatus.FAILED -> StatusPillTone.Warning
+                },
             )
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = "${stringResource(R.string.log_sim_label)}: ${log.simLabel}    " +
+                "${stringResource(R.string.log_time_label)}: $time",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Text(
+            text = "${stringResource(R.string.log_keyword)}: $keywordLabel",
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(text = log.body, style = MaterialTheme.typography.bodyMedium)
+        if (log.status == ForwardStatus.FAILED && log.error != null) {
             Spacer(Modifier.height(8.dp))
-            Text(text = log.body, style = MaterialTheme.typography.bodyMedium)
-            if (log.status == ForwardStatus.FAILED && log.error != null) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = "${stringResource(R.string.log_error)}: ${log.error}",
-                    color = MaterialTheme.colorScheme.error,
-                    style = MaterialTheme.typography.bodySmall,
-                )
-            }
-            if (log.status != ForwardStatus.SENT) {
-                TextButton(onClick = { onRetry(log) }) {
-                    Text(stringResource(R.string.log_retry))
-                }
+            Text(
+                text = "${stringResource(R.string.log_error)}: ${log.error}",
+                color = MaterialTheme.colorScheme.error,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (log.status != ForwardStatus.SENT) {
+            TextButton(onClick = { onRetry(log) }) {
+                Text(stringResource(R.string.log_retry))
             }
         }
+        Spacer(Modifier.height(8.dp))
+        HorizontalDivider(
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f),
+        )
     }
 }

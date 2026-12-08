@@ -10,6 +10,10 @@
     <string name="home_status_paused">Forwarding is paused</string>
     <string name="home_status_listening">Listening</string>
     <string name="home_status_stopped">Paused</string>
+    <string name="home_status_pill_running">Running</string>
+    <string name="home_status_pill_paused">Paused</string>
+    <string name="home_forward_status_title">Forwarding status</string>
+    <string name="home_forward_status_subtitle">Start / pause</string>
     <string name="home_channel_label">Sending via</string>
     <string name="home_total">Total forwarded</string>
     <string name="home_today">Today</string>
@@ -27,6 +31,10 @@
     <string name="status_sms_permission">SMS receive &amp; read permission</string>
     <string name="status_phone_permission">Phone state permission (SIM / eSIM)</string>
     <string name="status_battery">Battery optimization whitelist</string>
+    <string name="status_sms_permission_short">SMS permission</string>
+    <string name="status_sim_slot_short">SIM slot</string>
+    <string name="status_battery_short">Battery whitelist</string>
+    <string name="status_mail_short">Mail setup</string>
     <string name="status_notification_access">Notification access</string>
     <string name="status_config">Complete sender email, app password and recipient setup</string>
     <string name="status_ok">OK</string>
@@ -119,9 +127,45 @@
     <string name="test_mail_body">This is a test email from Kuri. Your SMTP configuration works correctly.</string>
     <string name="low_battery_mail_subject">Kuri low battery alert</string>
     <string name="low_battery_mail_body">The spare phone battery is at %1$d%%, below the configured %2$d%% alert threshold. Please charge it to keep verification-code forwarding running.</string>
+    <string name="low_battery_test_mail_subject">Kuri low battery test</string>
+    <string name="low_battery_test_mail_body">Test: configured threshold: %1$d%%, current battery: %2$d%%</string>
+
+    <string name="subject_title">Email subject</string>
+    <string name="subject_subtitle">Used as the subject of forwarded verification-code emails</string>
+    <string name="subject_mode_label">Subject type</string>
+    <string name="subject_device_model">Device model</string>
+    <string name="subject_custom">Custom</string>
+    <string name="subject_custom_hint">Custom subject (blank falls back to device model)</string>
+
     <string name="error_incomplete_config">Sender, 16-character App Password and at least one recipient are required</string>
 
     <string name="cd_visibility">Toggle password visibility</string>
     <string name="cd_delete">Delete</string>
     <string name="cd_retry">Retry sending</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_version">Kuri %1$s</string>
+    <string name="section_mail_title">Email forwarding</string>
+    <string name="section_mail_desc">SMTP, subject and sender settings</string>
+    <string name="section_sms_title">Keyword rules</string>
+    <string name="section_sms_desc">Filtering, code recognition and keywords</string>
+    <string name="section_system_title">Notifications &amp; reminders</string>
+    <string name="section_system_desc">Notification access, low battery and threshold</string>
+    <string name="section_appearance_title">Appearance &amp; general</string>
+    <string name="section_appearance_desc">Theme, language and interface preferences</string>
+    <string name="settings_status_configured">Configured</string>
+    <string name="settings_status_not_configured">Not configured</string>
+    <string name="settings_status_forward_all">Forward all</string>
+    <string name="settings_status_rules">%1$d rules</string>
+    <string name="settings_status_enabled">Enabled</string>
+    <string name="settings_status_disabled">Disabled</string>
+    <string name="system_permissions_title">System permissions</string>
+    <string name="about_version">Version</string>
+    <string name="about_developer">Developer</string>
+    <string name="about_license">License</string>
+    <string name="about_source">Source</string>
+    <string name="about_developer_value">yiaobang</string>
+    <string name="about_license_value">MIT License</string>
+    <string name="about_source_value">github.com/yiaobang/Kuri</string>
 </resources>

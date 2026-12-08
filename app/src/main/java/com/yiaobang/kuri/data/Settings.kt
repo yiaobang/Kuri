@@ -14,6 +14,9 @@ data class Keyword(
     val enabled: Boolean = true,
 )
 
+/** How the forwarded-mail subject is produced. */
+enum class MailSubjectMode { DEVICE_MODEL, CUSTOM }
+
 /** Immutable snapshot of all user preferences consumed by both UI and receivers. */
 data class Settings(
     val enabled: Boolean = false,
@@ -26,6 +29,8 @@ data class Settings(
     val notificationFallback: Boolean = false,
     val lowBatteryAlert: Boolean = true,
     val lowBatteryPercent: Int = DEFAULT_LOW_BATTERY_PERCENT,
+    val mailSubjectMode: MailSubjectMode = MailSubjectMode.DEVICE_MODEL,
+    val customMailSubject: String = "",
 ) {
     val isConfigComplete: Boolean
         get() = senderEmail.isNotBlank() && appPassword.length >= 16 && recipients.isNotEmpty()

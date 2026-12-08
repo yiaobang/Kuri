@@ -11,11 +11,12 @@ data class HomeUiState(
     val logs: List<ForwardLog> = emptyList(),
     val smsGranted: Boolean = false,
     val phoneGranted: Boolean = false,
+    val simSlotReady: Boolean = false,
     val batteryExempt: Boolean = false,
     val configComplete: Boolean = false,
 ) {
     val allReady: Boolean
-        get() = smsGranted && phoneGranted && batteryExempt && configComplete
+        get() = smsGranted && phoneGranted && simSlotReady && batteryExempt && configComplete
 }
 
 data class HomeEffect(val text: String)

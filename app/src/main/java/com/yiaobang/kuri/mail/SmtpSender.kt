@@ -1,8 +1,10 @@
 package com.yiaobang.kuri.mail
 
 import android.content.Context
+import android.os.Build
 import com.yiaobang.kuri.R
 import com.yiaobang.kuri.data.ForwardLog
+import com.yiaobang.kuri.data.MailSubjectMode
 import com.yiaobang.kuri.data.Settings
 import java.time.Instant
 import java.time.ZoneId
@@ -17,6 +19,19 @@ import javax.mail.Transport
 import javax.mail.internet.InternetAddress
 import javax.mail.internet.MimeMessage
 
+/**
+ * Pure composition of the forwarded-mail subject from device identifiers.
+ * Kept free of Android / Context references so it can be unit-tested on the JVM.
+ * Inputs are expected to be already trimmed by the caller.
+ */
+internal object MailSubjectFactory {
+    fun deviceLabel(model: String, maker: String, fallback: String): String = when {
+        model.isEmpty() -> if (maker.isEmpty()) fallback else maker
+        maker.isEmpty() || model.startsWith(maker, ignoreCase = true) -> model
+        else -> "$maker $model"
+    }
+}
+
 /** Direct SMTP-over-SSL transport for Gmail / QQ / 163. No relay server or SDK. */
 class SmtpSender(private val context: Context) {
 
@@ -26,7 +41,10 @@ class SmtpSender(private val context: Context) {
         val time = formatter.format(Instant.ofEpochMilli(log.receivedAt).atZone(ZoneId.systemDefault()))
         val meta = context.getString(R.string.forward_footer, log.simLabel, time)
         send(
-            subject = log.sender.ifBlank { context.getString(R.string.unknown_number) },
+            subject = when (settings.mailSubjectMode) {
+                MailSubjectMode.DEVICE_MODEL -> deviceLabel()
+                MailSubjectMode.CUSTOM -> settings.customMailSubject.ifBlank { deviceLabel() }
+            },
             body = "${log.body}\n\n$meta",
             settings = settings,
         )
@@ -51,6 +69,31 @@ class SmtpSender(private val context: Context) {
             settings = settings,
         )
     }
+
+    /**
+     * One-tap test mail: uses the real alert channel but with test-specific
+     * wording, so the body never claims the battery is actually below the
+     * threshold. The threshold comes from the saved settings, matching what
+     * the real alert uses.
+     */
+    fun sendLowBatteryTest(settings: Settings, actualLevel: Int) {
+        send(
+            subject = context.getString(R.string.low_battery_test_mail_subject),
+            body = context.getString(
+                R.string.low_battery_test_mail_body,
+                settings.lowBatteryPercent,
+                actualLevel,
+            ),
+            settings = settings,
+        )
+    }
+
+    /** Device model used as the forwarded-mail subject, e.g. "Pixel 8". */
+    private fun deviceLabel(): String = MailSubjectFactory.deviceLabel(
+        model = Build.MODEL.trim(),
+        maker = Build.MANUFACTURER.trim(),
+        fallback = context.getString(R.string.app_name),
+    )
 
     private fun send(subject: String, body: String, settings: Settings) {
         if (settings.senderEmail.isBlank() || settings.appPassword.length < 16 || settings.recipients.isEmpty()) {

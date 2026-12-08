@@ -5,9 +5,11 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,11 +17,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,7 +40,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.yiaobang.kuri.R
 import com.yiaobang.kuri.data.Keyword
-import com.yiaobang.kuri.ui.theme.IceHairlineBorder
 
 @Composable
 fun KeywordSection(
@@ -57,14 +59,15 @@ fun KeywordSection(
         }
     }
 
-    KuriCard(modifier = modifier) {
-        Text(stringResource(R.string.keyword_title), style = MaterialTheme.typography.titleMedium)
-        Spacer(Modifier.height(8.dp))
+    Column(modifier = modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.keyword_forward_all))
                 Text(
-                    stringResource(R.string.keyword_forward_all_subtitle),
+                    text = stringResource(R.string.keyword_forward_all),
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Text(
+                    text = stringResource(R.string.keyword_forward_all_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -79,37 +82,42 @@ fun KeywordSection(
             exit = fadeOut() + shrinkVertically(),
         ) {
             Column {
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
+                    modifier = Modifier.padding(vertical = 12.dp),
+                )
                 if (keywords.none { it.enabled }) {
-                    Spacer(Modifier.height(8.dp))
                     Text(
                         text = stringResource(R.string.keyword_empty_warning),
                         color = MaterialTheme.colorScheme.error,
                         style = MaterialTheme.typography.bodySmall,
                     )
+                    Spacer(Modifier.height(8.dp))
                 }
 
-                Spacer(Modifier.height(12.dp))
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     keywords.forEach { keyword ->
-                        // Custom capsule: label toggles the rule, the × sits
-                        // inside the same rounded container on the right.
+                        // Capsules are reserved for the keyword tag pool.
                         Surface(
                             shape = RoundedCornerShape(50),
                             color = if (keyword.enabled) {
-                                MaterialTheme.colorScheme.secondaryContainer
+                                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f)
                             } else {
-                                MaterialTheme.colorScheme.surfaceVariant
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
                             },
                             contentColor = if (keyword.enabled) {
-                                MaterialTheme.colorScheme.onSecondaryContainer
+                                MaterialTheme.colorScheme.onPrimaryContainer
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
-                            border = androidx.compose.foundation.BorderStroke(1.dp, IceHairlineBorder),
+                            border = BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.16f),
+                            ),
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
@@ -124,7 +132,7 @@ fun KeywordSection(
                                     modifier = Modifier.size(22.dp),
                                 ) {
                                     Icon(
-                                        Icons.Filled.Close,
+                                        Icons.Outlined.Close,
                                         contentDescription = stringResource(R.string.keyword_remove),
                                         modifier = Modifier.size(14.dp),
                                     )

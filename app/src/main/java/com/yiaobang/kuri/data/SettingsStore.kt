@@ -62,6 +62,12 @@ class SettingsStore(context: Context) {
         lowBatteryPercent = clampPercent(
             prefs.getInt(KEY_LOW_BATTERY_PERCENT, Settings.DEFAULT_LOW_BATTERY_PERCENT)
         ),
+        mailSubjectMode = runCatching {
+            MailSubjectMode.valueOf(
+                prefs.getString(KEY_MAIL_SUBJECT_MODE, MailSubjectMode.DEVICE_MODEL.name).orEmpty()
+            )
+        }.getOrDefault(MailSubjectMode.DEVICE_MODEL),
+        customMailSubject = prefs.getString(KEY_CUSTOM_MAIL_SUBJECT, "").orEmpty(),
     )
 
     fun save(settings: Settings) {
@@ -76,6 +82,8 @@ class SettingsStore(context: Context) {
             putBoolean(KEY_NOTIFICATION_FALLBACK, settings.notificationFallback)
             putBoolean(KEY_LOW_BATTERY, settings.lowBatteryAlert)
             putInt(KEY_LOW_BATTERY_PERCENT, clampPercent(settings.lowBatteryPercent))
+            putString(KEY_MAIL_SUBJECT_MODE, settings.mailSubjectMode.name)
+            putString(KEY_CUSTOM_MAIL_SUBJECT, settings.customMailSubject.trim())
         }
     }
 
@@ -141,6 +149,8 @@ class SettingsStore(context: Context) {
         const val KEY_NOTIFICATION_FALLBACK = "notification_fallback"
         const val KEY_LOW_BATTERY = "low_battery_alert"
         const val KEY_LOW_BATTERY_PERCENT = "low_battery_percent"
+        const val KEY_MAIL_SUBJECT_MODE = "mail_subject_mode"
+        const val KEY_CUSTOM_MAIL_SUBJECT = "custom_mail_subject"
         const val KEY_LAST_BATTERY_ALERT = "last_battery_alert_at"
     }
 }

@@ -10,6 +10,10 @@
     <string name="home_status_paused">转发已暂停</string>
     <string name="home_status_listening">监听中</string>
     <string name="home_status_stopped">已暂停</string>
+    <string name="home_status_pill_running">运行中</string>
+    <string name="home_status_pill_paused">已暂停</string>
+    <string name="home_forward_status_title">转发状态</string>
+    <string name="home_forward_status_subtitle">启动 / 暂停</string>
     <string name="home_channel_label">发件通道</string>
     <string name="home_total">累计转发</string>
     <string name="home_today">今日</string>
@@ -27,6 +31,10 @@
     <string name="status_sms_permission">短信接收与读取权限</string>
     <string name="status_phone_permission">手机状态权限（识别卡槽 / eSIM）</string>
     <string name="status_battery">电池优化白名单</string>
+    <string name="status_sms_permission_short">短信权限</string>
+    <string name="status_sim_slot_short">卡槽状态</string>
+    <string name="status_battery_short">电池白名单</string>
+    <string name="status_mail_short">邮箱配置</string>
     <string name="status_notification_access">通知使用权</string>
     <string name="status_config">请完成发件邮箱、授权码与收件邮箱配置</string>
     <string name="status_ok">正常</string>
@@ -119,9 +127,45 @@
     <string name="test_mail_body">这是一封来自 Kuri 的测试邮件，说明您的 SMTP 配置工作正常。</string>
     <string name="low_battery_mail_subject">Kuri 低电量提醒</string>
     <string name="low_battery_mail_body">备用机当前电量 %1$d%%，已低于设定的 %2$d%% 提醒阈值。请及时充电以保持验证码转发正常运行。</string>
+    <string name="low_battery_test_mail_subject">Kuri 低电量测试</string>
+    <string name="low_battery_test_mail_body">测试:当前设定的阈值:%1$d%%,当前电量%2$d%%</string>
+
+    <string name="subject_title">邮件标题</string>
+    <string name="subject_subtitle">转发验证码邮件时使用的标题</string>
+    <string name="subject_mode_label">标题形式</string>
+    <string name="subject_device_model">设备型号</string>
+    <string name="subject_custom">自定义</string>
+    <string name="subject_custom_hint">自定义标题（留空则使用设备型号）</string>
+
     <string name="error_incomplete_config">请填写发件邮箱、16 位应用专用密码和至少一个收件邮箱</string>
 
     <string name="cd_visibility">切换密码可见性</string>
     <string name="cd_delete">删除</string>
     <string name="cd_retry">重试发送</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_back">返回</string>
+    <string name="settings_version">Kuri %1$s</string>
+    <string name="section_mail_title">邮件转发</string>
+    <string name="section_mail_desc">SMTP 配置、邮件标题、发件设置</string>
+    <string name="section_sms_title">关键词规则</string>
+    <string name="section_sms_desc">短信过滤、验证码识别、关键词管理</string>
+    <string name="section_system_title">通知与提醒</string>
+    <string name="section_system_desc">通知监听、低电量提醒、提醒阈值</string>
+    <string name="section_appearance_title">外观与常规</string>
+    <string name="section_appearance_desc">主题、语言、界面偏好</string>
+    <string name="settings_status_configured">已配置</string>
+    <string name="settings_status_not_configured">未配置</string>
+    <string name="settings_status_forward_all">转发全部</string>
+    <string name="settings_status_rules">%1$d 条规则</string>
+    <string name="settings_status_enabled">已启用</string>
+    <string name="settings_status_disabled">未启用</string>
+    <string name="system_permissions_title">系统权限</string>
+    <string name="about_version">版本</string>
+    <string name="about_developer">开发者</string>
+    <string name="about_license">开源许可</string>
+    <string name="about_source">源码</string>
+    <string name="about_developer_value">yiaobang</string>
+    <string name="about_license_value">MIT License</string>
+    <string name="about_source_value">github.com/yiaobang/Kuri</string>
 </resources>

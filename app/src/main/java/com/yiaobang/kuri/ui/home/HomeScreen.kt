@@ -1,12 +1,16 @@
 package com.yiaobang.kuri.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,10 +20,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.Warning
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
@@ -31,9 +36,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -43,10 +45,9 @@ import com.yiaobang.kuri.R
 import com.yiaobang.kuri.data.ForwardLog
 import com.yiaobang.kuri.data.MailProvider
 import com.yiaobang.kuri.ui.components.HomeLogItem
-import com.yiaobang.kuri.ui.components.KuriCard
-import com.yiaobang.kuri.ui.components.StatusRow
-import com.yiaobang.kuri.ui.theme.IceAccent
-import com.yiaobang.kuri.ui.theme.IceHairlineBorder
+import com.yiaobang.kuri.ui.components.SectionHeading
+import com.yiaobang.kuri.ui.components.StatusPill
+import com.yiaobang.kuri.ui.components.StatusPillTone
 import com.yiaobang.kuri.ui.theme.KuriTheme
 import com.yiaobang.kuri.ui.theme.StatisticNumbers
 
@@ -58,6 +59,8 @@ fun HomeRoute(
     onRequestSmsPermission: () -> Unit = {},
     onRequestPhonePermission: () -> Unit = {},
     onOpenBatterySettings: () -> Unit = {},
+    onOpenMailService: () -> Unit = {},
+    onOpenSystem: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
@@ -73,6 +76,8 @@ fun HomeRoute(
         onRequestSmsPermission = onRequestSmsPermission,
         onRequestPhonePermission = onRequestPhonePermission,
         onOpenBatterySettings = onOpenBatterySettings,
+        onOpenMailService = onOpenMailService,
+        onOpenSystem = onOpenSystem,
     )
 }
 
@@ -86,6 +91,8 @@ fun HomeScreen(
     onRequestSmsPermission: () -> Unit = {},
     onRequestPhonePermission: () -> Unit = {},
     onOpenBatterySettings: () -> Unit = {},
+    onOpenMailService: () -> Unit = {},
+    onOpenSystem: () -> Unit = {},
 ) {
     Box(
         modifier = modifier.fillMaxSize(),
@@ -95,26 +102,21 @@ fun HomeScreen(
             modifier = Modifier
                 .widthIn(max = 640.dp)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                ServiceControlCard(
-                    enabled = uiState.enabled,
-                    provider = uiState.provider,
-                    totalSent = uiState.totalSent,
-                    todaySent = uiState.todaySent,
-                    onEnabledChange = onEnabledChange,
-                )
-            }
-            item {
-                EnvironmentStatus(
+                CoreOverviewSection(
                     uiState = uiState,
+                    onEnabledChange = onEnabledChange,
                     onRequestSmsPermission = onRequestSmsPermission,
                     onRequestPhonePermission = onRequestPhonePermission,
                     onOpenBatterySettings = onOpenBatterySettings,
+                    onOpenMailService = onOpenMailService,
+                    onOpenSystem = onOpenSystem,
                 )
             }
+            item { HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)) }
             item {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -144,109 +146,125 @@ fun HomeScreen(
 }
 
 @Composable
-private fun ServiceControlCard(
+private fun CoreOverviewSection(
+    uiState: HomeUiState,
+    onEnabledChange: (Boolean) -> Unit,
+    onRequestSmsPermission: () -> Unit,
+    onRequestPhonePermission: () -> Unit,
+    onOpenBatterySettings: () -> Unit,
+    onOpenMailService: () -> Unit,
+    onOpenSystem: () -> Unit,
+) {
+    BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        if (maxWidth >= 560.dp) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(IntrinsicSize.Min),
+            ) {
+                ForwardingStatusSection(
+                    enabled = uiState.enabled,
+                    provider = uiState.provider,
+                    totalSent = uiState.totalSent,
+                    todaySent = uiState.todaySent,
+                    onEnabledChange = onEnabledChange,
+                    modifier = Modifier.weight(1f),
+                )
+                Box(
+                    Modifier
+                        .width(1.dp)
+                        .fillMaxHeight()
+                        .padding(vertical = 8.dp)
+                        .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
+                )
+                EnvironmentStatusSection(
+                    uiState = uiState,
+                    onRequestSmsPermission = onRequestSmsPermission,
+                    onRequestPhonePermission = onRequestPhonePermission,
+                    onOpenBatterySettings = onOpenBatterySettings,
+                    onOpenMailService = onOpenMailService,
+                    onOpenSystem = onOpenSystem,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        } else {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                ForwardingStatusSection(
+                    enabled = uiState.enabled,
+                    provider = uiState.provider,
+                    totalSent = uiState.totalSent,
+                    todaySent = uiState.todaySent,
+                    onEnabledChange = onEnabledChange,
+                )
+                HorizontalDivider(
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
+                    modifier = Modifier.padding(vertical = 14.dp),
+                )
+                EnvironmentStatusSection(
+                    uiState = uiState,
+                    onRequestSmsPermission = onRequestSmsPermission,
+                    onRequestPhonePermission = onRequestPhonePermission,
+                    onOpenBatterySettings = onOpenBatterySettings,
+                    onOpenMailService = onOpenMailService,
+                    onOpenSystem = onOpenSystem,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ForwardingStatusSection(
     enabled: Boolean,
     provider: MailProvider,
     totalSent: Int,
     todaySent: Int,
-    modifier: Modifier = Modifier,
     onEnabledChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    // Running: ice-blue → deep-teal gradient. Paused: soft cool gray-blue.
-    val containerBrush = if (enabled) {
-        Brush.linearGradient(listOf(IceAccent, Color(0xFF0E7490)))
-    } else {
-        null
-    }
-    val containerColor = if (enabled) {
-        Color.Transparent
-    } else {
-        MaterialTheme.colorScheme.surfaceVariant
-    }
-    val contentColor = if (enabled) {
-        Color(0xFF062033)
-    } else {
-        MaterialTheme.colorScheme.onSurface
-    }
-    val badgeBackground = if (enabled) {
-        Color.White.copy(alpha = 0.85f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerHighest
-    }
-    val badgeForeground = if (enabled) {
-        Color(0xFF0E7490)
-    } else {
-        MaterialTheme.colorScheme.onSurfaceVariant
-    }
-
-    KuriCard(
-        modifier = modifier,
-        containerColor = containerColor,
-        containerBrush = containerBrush,
-        contentColor = contentColor,
-        borderColor = IceHairlineBorder,
-    ) {
+    Column(modifier = modifier.padding(horizontal = 4.dp)) {
+        SectionHeading(
+            text = stringResource(R.string.home_forward_status_title),
+            icon = Icons.Outlined.Email,
+        )
+        Spacer(Modifier.height(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .background(badgeBackground, CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painter = painterResource(
-                        if (enabled) R.drawable.ic_play else R.drawable.ic_pause
-                    ),
-                    contentDescription = null,
-                    tint = badgeForeground,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-            Spacer(Modifier.size(12.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = stringResource(
-                        if (enabled) R.string.home_status_running else R.string.home_status_paused
+                        if (enabled) R.string.home_status_running
+                        else R.string.home_status_paused,
                     ),
-                    style = MaterialTheme.typography.titleMedium,
+                    style = MaterialTheme.typography.titleSmall,
                 )
                 Text(
                     text = "${stringResource(R.string.home_channel_label)}: ${providerLabel(provider)}",
                     style = MaterialTheme.typography.bodySmall,
-                    color = contentColor.copy(alpha = 0.75f),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             Switch(checked = enabled, onCheckedChange = onEnabledChange)
         }
-
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(14.dp))
         Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .background(
-                    if (enabled) Color.White.copy(alpha = 0.14f)
-                    else MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
-                ),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             StatValue(
                 label = stringResource(R.string.home_total),
                 value = totalSent.toString(),
                 modifier = Modifier.weight(1f),
-                contentColor = contentColor,
             )
-            Spacer(
+            Box(
                 Modifier
                     .width(1.dp)
-                    .height(44.dp)
-                    .background(IceHairlineBorder),
+                    .height(42.dp)
+                    .background(MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f)),
             )
             StatValue(
                 label = stringResource(R.string.home_today),
                 value = todaySent.toString(),
                 modifier = Modifier.weight(1f),
-                contentColor = contentColor,
             )
         }
     }
@@ -257,16 +275,15 @@ private fun StatValue(
     label: String,
     value: String,
     modifier: Modifier = Modifier,
-    contentColor: Color,
 ) {
     Column(
-        modifier = modifier.padding(vertical = 10.dp),
+        modifier = modifier.padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
             text = value,
             style = StatisticNumbers,
-            color = contentColor,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         Text(
             text = label,
@@ -277,67 +294,92 @@ private fun StatValue(
 }
 
 @Composable
-private fun EnvironmentStatus(
+private fun EnvironmentStatusSection(
     uiState: HomeUiState,
-    modifier: Modifier = Modifier,
     onRequestSmsPermission: () -> Unit,
     onRequestPhonePermission: () -> Unit,
     onOpenBatterySettings: () -> Unit,
+    onOpenMailService: () -> Unit,
+    onOpenSystem: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    if (uiState.allReady) {
-        KuriCard(
-            modifier = modifier,
-            contentPadding = 12.dp,
-            containerColor = KuriTheme.colors.successContainer,
-            contentColor = KuriTheme.colors.onSuccessContainer,
-            borderColor = KuriTheme.colors.success.copy(alpha = 0.35f),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Filled.CheckCircle,
-                    contentDescription = null,
-                    tint = KuriTheme.colors.success,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.size(8.dp))
-                Text(
-                    text = stringResource(R.string.home_env_ready_short),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = KuriTheme.colors.onSuccessContainer,
-                )
-            }
-        }
-        return
-    }
-
-    KuriCard(modifier = modifier) {
-        Text(
+    Column(modifier = modifier.padding(horizontal = 4.dp)) {
+        SectionHeading(
             text = stringResource(R.string.status_title),
-            style = MaterialTheme.typography.titleMedium,
+            icon = Icons.Outlined.CheckCircle,
         )
-        Spacer(Modifier.height(8.dp))
-        StatusRow(
-            label = stringResource(R.string.status_sms_permission),
+        Spacer(Modifier.height(6.dp))
+        CompactStatusRow(
+            label = stringResource(R.string.status_sms_permission_short),
             ok = uiState.smsGranted,
             actionLabel = stringResource(R.string.status_grant),
             onAction = onRequestSmsPermission,
+            onOpen = onOpenSystem,
         )
-        StatusRow(
-            label = stringResource(R.string.status_phone_permission),
-            ok = uiState.phoneGranted,
-            actionLabel = stringResource(R.string.status_grant),
-            onAction = onRequestPhonePermission,
+        CompactStatusRow(
+            label = stringResource(R.string.status_sim_slot_short),
+            ok = uiState.simSlotReady,
+            onOpen = onOpenSystem,
         )
-        StatusRow(
-            label = stringResource(R.string.status_battery),
+        CompactStatusRow(
+            label = stringResource(R.string.status_battery_short),
             ok = uiState.batteryExempt,
             actionLabel = stringResource(R.string.status_open_settings),
             onAction = onOpenBatterySettings,
+            onOpen = onOpenSystem,
         )
-        StatusRow(
-            label = stringResource(R.string.status_config),
+        CompactStatusRow(
+            label = stringResource(R.string.status_mail_short),
             ok = uiState.configComplete,
+            onOpen = onOpenMailService,
         )
+    }
+}
+
+@Composable
+private fun CompactStatusRow(
+    label: String,
+    ok: Boolean,
+    modifier: Modifier = Modifier,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+    onOpen: () -> Unit,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onOpen)
+            .padding(vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = if (ok) Icons.Outlined.CheckCircle else Icons.Outlined.Warning,
+            contentDescription = null,
+            tint = if (ok) {
+                KuriTheme.colors.success
+            } else {
+                KuriTheme.colors.warning
+            },
+            modifier = Modifier.size(18.dp),
+        )
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodySmall,
+            modifier = Modifier.weight(1f),
+        )
+        StatusPill(
+            text = stringResource(if (ok) R.string.status_ok else R.string.status_missing),
+            tone = if (ok) StatusPillTone.Positive else StatusPillTone.Warning,
+        )
+        if (!ok && actionLabel != null && onAction != null) {
+            TextButton(onClick = onAction) {
+                Text(
+                    text = actionLabel,
+                    style = MaterialTheme.typography.labelSmall,
+                )
+            }
+        }
     }
 }
 
@@ -346,19 +388,19 @@ private fun EmptyForwardState(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(vertical = 40.dp),
+            .padding(vertical = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
             painter = painterResource(R.drawable.ic_empty_state),
             contentDescription = null,
-            tint = androidx.compose.ui.graphics.Color.Unspecified,
-            modifier = Modifier.size(120.dp),
+            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.85f),
+            modifier = Modifier.size(72.dp),
         )
         Spacer(Modifier.height(12.dp))
         Text(
             text = stringResource(R.string.home_empty_title),
-            style = MaterialTheme.typography.titleMedium,
+            style = MaterialTheme.typography.titleSmall,
         )
         Spacer(Modifier.height(4.dp))
         Text(

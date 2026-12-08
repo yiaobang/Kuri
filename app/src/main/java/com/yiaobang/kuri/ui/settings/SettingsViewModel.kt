@@ -8,6 +8,7 @@ import com.yiaobang.kuri.AppContainer
 import com.yiaobang.kuri.R
 import com.yiaobang.kuri.data.Keyword
 import com.yiaobang.kuri.data.MailProvider
+import com.yiaobang.kuri.data.MailSubjectMode
 import com.yiaobang.kuri.data.Settings
 import com.yiaobang.kuri.data.SettingsStore
 import com.yiaobang.kuri.data.ThemeMode
@@ -52,6 +53,8 @@ class SettingsViewModel(
                 notificationFallback = saved.notificationFallback,
                 lowBatteryAlert = saved.lowBatteryAlert,
                 lowBatteryPercent = saved.lowBatteryPercent,
+                mailSubjectMode = saved.mailSubjectMode,
+                customMailSubject = saved.customMailSubject,
                 themeMode = AppContainer.appearanceStore.current(),
                 languageTag = LocaleManager.currentTag(),
                 configComplete = saved.isConfigComplete,
@@ -88,6 +91,10 @@ class SettingsViewModel(
         persist { copy(lowBatteryPercent = lowBatteryPercent) }
         checkBatteryNow()
     }
+
+    fun onMailSubjectModeChange(mode: MailSubjectMode) = persist { copy(mailSubjectMode = mode) }
+
+    fun onCustomMailSubjectChange(value: String) = persist { copy(customMailSubject = value) }
 
     fun onThemeModeChange(mode: ThemeMode) {
         AppContainer.appearanceStore.set(mode)
@@ -136,8 +143,8 @@ class SettingsViewModel(
 
     /**
      * One-tap low-battery test: bypasses the threshold and the 12-hour
-     * cooldown and sends a real alert email containing the CURRENT battery
-     * level, purely to verify the delivery chain.
+     * cooldown and sends a real email with test-specific wording, purely to
+     * verify the delivery chain. The threshold shown is the saved one.
      */
     fun sendLowBatteryTest() {
         viewModelScope.launch {
@@ -146,7 +153,7 @@ class SettingsViewModel(
                 runCatching {
                     val settings = settingsStore.load()
                     val level = BatteryAlerts.readState(getApplication()).level
-                    smtpSender.sendLowBattery(settings, level)
+                    smtpSender.sendLowBatteryTest(settings, level)
                 }
             }
             finishTest(result, R.string.battery_test_success)
@@ -204,6 +211,8 @@ class SettingsViewModel(
         // CRITICAL: without this the slider value is never persisted (stuck
         // at the 15% default) — the root cause of missed alerts.
         lowBatteryPercent = lowBatteryPercent,
+        mailSubjectMode = mailSubjectMode,
+        customMailSubject = customMailSubject.trim(),
     )
 
     companion object {

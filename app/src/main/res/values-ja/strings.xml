@@ -10,6 +10,10 @@
     <string name="home_status_paused">転送は一時停止中</string>
     <string name="home_status_listening">監視中</string>
     <string name="home_status_stopped">一時停止</string>
+    <string name="home_status_pill_running">実行中</string>
+    <string name="home_status_pill_paused">一時停止</string>
+    <string name="home_forward_status_title">転送状態</string>
+    <string name="home_forward_status_subtitle">起動・一時停止</string>
     <string name="home_channel_label">送信元サービス</string>
     <string name="home_total">累計転送</string>
     <string name="home_today">今日</string>
@@ -27,6 +31,10 @@
     <string name="status_sms_permission">SMS 受信・読み取り権限</string>
     <string name="status_phone_permission">端末情報権限（SIM / eSIM 判定）</string>
     <string name="status_battery">バッテリー最適化の例外</string>
+    <string name="status_sms_permission_short">SMS権限</string>
+    <string name="status_sim_slot_short">SIMスロット</string>
+    <string name="status_battery_short">バッテリー例外</string>
+    <string name="status_mail_short">メール設定</string>
     <string name="status_notification_access">通知へのアクセス権限</string>
     <string name="status_config">送信元メール・アプリパスワード・宛先の設定を完了してください</string>
     <string name="status_ok">OK</string>
@@ -119,9 +127,45 @@
     <string name="test_mail_body">これは Kuri からのテストメールです。SMTP 設定は正常に動作しています。</string>
     <string name="low_battery_mail_subject">Kuri 低バッテリー通知</string>
     <string name="low_battery_mail_body">予備機のバッテリー残量が %1$d%% となり、設定した %2$d%% のしきい値を下回りました。認証コード転送を維持するため充電してください。</string>
+    <string name="low_battery_test_mail_subject">Kuri 低バッテリーテスト</string>
+    <string name="low_battery_test_mail_body">テスト送信:設定したしきい値 %1$d%%、現在のバッテリー残量 %2$d%%</string>
+
+    <string name="subject_title">メール件名</string>
+    <string name="subject_subtitle">認証コード転送メールの件名に使用します</string>
+    <string name="subject_mode_label">件名の形式</string>
+    <string name="subject_device_model">端末モデル</string>
+    <string name="subject_custom">カスタム</string>
+    <string name="subject_custom_hint">カスタム件名（空欄の場合は端末モデル）</string>
+
     <string name="error_incomplete_config">送信元メール、16 桁のアプリ パスワード、宛先を入力してください</string>
 
     <string name="cd_visibility">パスワード表示の切り替え</string>
     <string name="cd_delete">削除</string>
     <string name="cd_retry">再送信</string>
+
+    <string name="settings_title">設定</string>
+    <string name="settings_back">戻る</string>
+    <string name="settings_version">Kuri %1$s</string>
+    <string name="section_mail_title">メール転送</string>
+    <string name="section_mail_desc">SMTP・件名・送信設定</string>
+    <string name="section_sms_title">キーワードルール</string>
+    <string name="section_sms_desc">SMSフィルター・コード認識・キーワード管理</string>
+    <string name="section_system_title">通知とリマインダー</string>
+    <string name="section_system_desc">通知監視・低バッテリー通知・しきい値</string>
+    <string name="section_appearance_title">外観と一般</string>
+    <string name="section_appearance_desc">テーマ・言語・インターフェース設定</string>
+    <string name="settings_status_configured">設定済み</string>
+    <string name="settings_status_not_configured">未設定</string>
+    <string name="settings_status_forward_all">すべて転送</string>
+    <string name="settings_status_rules">%1$d件のルール</string>
+    <string name="settings_status_enabled">有効</string>
+    <string name="settings_status_disabled">無効</string>
+    <string name="system_permissions_title">システム権限</string>
+    <string name="about_version">バージョン</string>
+    <string name="about_developer">開発者</string>
+    <string name="about_license">ライセンス</string>
+    <string name="about_source">ソース</string>
+    <string name="about_developer_value">yiaobang</string>
+    <string name="about_license_value">MIT License</string>
+    <string name="about_source_value">github.com/yiaobang/Kuri</string>
 </resources>

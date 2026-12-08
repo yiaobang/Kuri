@@ -1,6 +1,8 @@
 package com.yiaobang.kuri.ui.home
 
 import android.app.Application
+import android.telephony.SubscriptionManager
+import android.telephony.TelephonyManager
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -51,11 +53,25 @@ class HomeViewModel(
                 logs = logStore.list(),
                 smsGranted = checker.smsGranted(),
                 phoneGranted = checker.phoneGranted(),
+                simSlotReady = simSlotReady(),
                 batteryExempt = checker.batteryOptimizationIgnored(),
                 configComplete = settings.isConfigComplete,
             )
         }
     }
+
+    /** Read-only UI status: at least one active subscription or a ready SIM slot. */
+    private fun simSlotReady(): Boolean = runCatching {
+        val application = getApplication<Application>()
+        val subscriptions = application.getSystemService(SubscriptionManager::class.java)
+        val activeCount = subscriptions?.activeSubscriptionInfoCount ?: 0
+        if (activeCount > 0) {
+            true
+        } else {
+            val telephony = application.getSystemService(TelephonyManager::class.java)
+            telephony?.simState == TelephonyManager.SIM_STATE_READY
+        }
+    }.getOrDefault(false)
 
     fun onEnabledChange(enabled: Boolean) {
         viewModelScope.launch(Dispatchers.IO) {

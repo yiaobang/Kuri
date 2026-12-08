@@ -5,6 +5,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,15 +18,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Email
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.outlined.List
+import androidx.compose.material.icons.outlined.ArrowDropDown
+import androidx.compose.material.icons.outlined.Email
+import androidx.compose.material.icons.outlined.MailOutline
+import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -38,14 +45,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.rememberSliderState
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
-import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +62,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -64,13 +77,16 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yiaobang.kuri.R
 import com.yiaobang.kuri.data.MailProvider
+import com.yiaobang.kuri.data.MailSubjectMode
 import com.yiaobang.kuri.data.Settings
 import com.yiaobang.kuri.data.ThemeMode
-import com.yiaobang.kuri.ui.components.KuriCard
 import com.yiaobang.kuri.ui.components.KuriTextField
 import com.yiaobang.kuri.ui.components.KeywordSection
 import com.yiaobang.kuri.ui.components.PasswordObfuscation
-import com.yiaobang.kuri.ui.theme.IceHairlineBorder
+import com.yiaobang.kuri.ui.components.SectionHeading
+import com.yiaobang.kuri.ui.components.StatusPill
+import com.yiaobang.kuri.ui.components.StatusPillTone
+import com.yiaobang.kuri.ui.components.StatusRow
 import com.yiaobang.kuri.ui.theme.KuriTheme as AppTheme
 
 @Composable
@@ -78,14 +94,36 @@ fun SettingsRoute(
     viewModel: SettingsViewModel,
     snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
+    section: SettingsSection? = null,
+    smsGranted: Boolean = false,
+    phoneGranted: Boolean = false,
+    batteryExempt: Boolean = false,
+    onOpenSection: (SettingsSection) -> Unit = {},
+    onRequestSmsPermission: () -> Unit = {},
+    onRequestPhonePermission: () -> Unit = {},
+    onOpenBatterySettings: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect -> snackbarHostState.showSnackbar(effect.text) }
     }
-    SettingsScreen(
+
+    if (section == null) {
+        SettingsHomeScreen(
+            uiState = uiState,
+            modifier = modifier,
+            onOpenSection = onOpenSection,
+        )
+        return
+    }
+
+    SettingsDetailScreen(
+        section = section,
         uiState = uiState,
         modifier = modifier,
+        smsGranted = smsGranted,
+        phoneGranted = phoneGranted,
+        batteryExempt = batteryExempt,
         onProviderChange = viewModel::onProviderChange,
         onSenderChange = viewModel::onSenderChange,
         onPasswordChange = viewModel::onPasswordChange,
@@ -99,88 +137,298 @@ fun SettingsRoute(
         onLowBatteryPercentChange = viewModel::onLowBatteryPercentChange,
         onLowBatteryPercentChangeFinished = viewModel::onLowBatteryPercentChangeFinished,
         onSendLowBatteryTest = viewModel::sendLowBatteryTest,
+        onMailSubjectModeChange = viewModel::onMailSubjectModeChange,
+        onCustomMailSubjectChange = viewModel::onCustomMailSubjectChange,
         onThemeModeChange = viewModel::onThemeModeChange,
         onLanguageChange = viewModel::onLanguageChange,
         onPasswordVisibilityChange = viewModel::onPasswordVisibilityChange,
         onUseSenderAsRecipient = viewModel::onUseSenderAsRecipient,
         onSave = viewModel::save,
         onSendTest = viewModel::sendTest,
+        onRequestSmsPermission = onRequestSmsPermission,
+        onRequestPhonePermission = onRequestPhonePermission,
+        onOpenBatterySettings = onOpenBatterySettings,
     )
 }
 
-// rememberBottomSheetState (used below) is still experimental.
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(
+private fun SettingsHomeScreen(
     uiState: SettingsUiState,
     modifier: Modifier = Modifier,
-    onProviderChange: (MailProvider) -> Unit = {},
-    onSenderChange: (String) -> Unit = {},
-    onPasswordChange: (String) -> Unit = {},
-    onRecipientsChange: (String) -> Unit = {},
-    onForwardAllChange: (Boolean) -> Unit = {},
-    onToggleKeyword: (String) -> Unit = {},
-    onRemoveKeyword: (String) -> Unit = {},
-    onAddKeyword: (String) -> Unit = {},
-    onNotificationFallbackChange: (Boolean) -> Unit = {},
-    onLowBatteryChange: (Boolean) -> Unit = {},
-    onLowBatteryPercentChange: (Int) -> Unit = {},
-    onLowBatteryPercentChangeFinished: () -> Unit = {},
-    onSendLowBatteryTest: () -> Unit = {},
-    onThemeModeChange: (ThemeMode) -> Unit = {},
-    onLanguageChange: (String) -> Unit = {},
-    onPasswordVisibilityChange: () -> Unit = {},
-    onUseSenderAsRecipient: () -> Unit = {},
-    onSave: () -> Unit = {},
-    onSendTest: () -> Unit = {},
+    onOpenSection: (SettingsSection) -> Unit,
 ) {
-    var showSmtpSheet by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    val version = remember(context) {
+        runCatching {
+            @Suppress("DEPRECATION")
+            context.packageManager.getPackageInfo(context.packageName, 0).versionName
+        }.getOrNull().orEmpty().ifBlank { "-" }
+    }
 
+    Box(modifier = modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .widthIn(max = 640.dp)
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 20.dp)
+                .padding(bottom = 56.dp),
+        ) {
+            val sections = SettingsSection.entries
+            sections.forEachIndexed { index, section ->
+                val status = sectionStatus(section, uiState)
+                SectionEntryRow(
+                    section = section,
+                    status = status.text,
+                    tone = status.tone,
+                    onClick = { onOpenSection(section) },
+                )
+                if (index < sections.lastIndex) ThinDivider()
+            }
+        }
+        Text(
+            text = stringResource(R.string.settings_version, version),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(bottom = 16.dp),
+        )
+    }
+}
+
+@Composable
+private fun SectionEntryRow(
+    section: SettingsSection,
+    status: String,
+    tone: StatusPillTone,
+    onClick: () -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = sectionIcon(section),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(22.dp),
+        )
+        Spacer(Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(section.titleRes),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(8.dp))
+                StatusPill(text = status, tone = tone)
+            }
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = stringResource(section.descriptionRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+            )
+        }
+        Spacer(Modifier.width(4.dp))
+        Icon(
+            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+@Composable
+private fun sectionIcon(section: SettingsSection): ImageVector = when (section) {
+    SettingsSection.MAIL -> Icons.Outlined.MailOutline
+    SettingsSection.SMS -> Icons.AutoMirrored.Outlined.List
+    SettingsSection.SYSTEM -> Icons.Outlined.Notifications
+    SettingsSection.APPEARANCE -> Icons.Outlined.Settings
+}
+
+private data class SectionStatus(val text: String, val tone: StatusPillTone)
+
+@Composable
+private fun sectionStatus(section: SettingsSection, uiState: SettingsUiState): SectionStatus = when (section) {
+    SettingsSection.MAIL -> SectionStatus(
+        text = stringResource(
+            if (uiState.configComplete) R.string.settings_status_configured
+            else R.string.settings_status_not_configured,
+        ),
+        tone = if (uiState.configComplete) StatusPillTone.Positive else StatusPillTone.Warning,
+    )
+
+    SettingsSection.SMS -> SectionStatus(
+        text = if (uiState.forwardAll) {
+            stringResource(R.string.settings_status_forward_all)
+        } else {
+            stringResource(R.string.settings_status_rules, uiState.keywords.count { it.enabled })
+        },
+        tone = StatusPillTone.Neutral,
+    )
+
+    SettingsSection.SYSTEM -> SectionStatus(
+        text = stringResource(
+            if (uiState.notificationFallback || uiState.lowBatteryAlert) {
+                R.string.settings_status_enabled
+            } else {
+                R.string.settings_status_disabled
+            },
+        ),
+        tone = if (uiState.notificationFallback || uiState.lowBatteryAlert) {
+            StatusPillTone.Positive
+        } else {
+            StatusPillTone.Warning
+        },
+    )
+
+    SettingsSection.APPEARANCE -> SectionStatus(
+        text = when (uiState.themeMode) {
+            ThemeMode.SYSTEM -> stringResource(R.string.theme_follow_system)
+            ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+            ThemeMode.DARK -> stringResource(R.string.theme_dark)
+        },
+        tone = StatusPillTone.Neutral,
+    )
+}
+
+@Composable
+private fun SettingsDetailScreen(
+    section: SettingsSection,
+    uiState: SettingsUiState,
+    modifier: Modifier = Modifier,
+    smsGranted: Boolean,
+    phoneGranted: Boolean,
+    batteryExempt: Boolean,
+    onProviderChange: (MailProvider) -> Unit,
+    onSenderChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onRecipientsChange: (String) -> Unit,
+    onForwardAllChange: (Boolean) -> Unit,
+    onToggleKeyword: (String) -> Unit,
+    onRemoveKeyword: (String) -> Unit,
+    onAddKeyword: (String) -> Unit,
+    onNotificationFallbackChange: (Boolean) -> Unit,
+    onLowBatteryChange: (Boolean) -> Unit,
+    onLowBatteryPercentChange: (Int) -> Unit,
+    onLowBatteryPercentChangeFinished: () -> Unit,
+    onSendLowBatteryTest: () -> Unit,
+    onMailSubjectModeChange: (MailSubjectMode) -> Unit,
+    onCustomMailSubjectChange: (String) -> Unit,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    onLanguageChange: (String) -> Unit,
+    onPasswordVisibilityChange: () -> Unit,
+    onUseSenderAsRecipient: () -> Unit,
+    onSave: () -> Unit,
+    onSendTest: () -> Unit,
+    onRequestSmsPermission: () -> Unit,
+    onRequestPhonePermission: () -> Unit,
+    onOpenBatterySettings: () -> Unit,
+) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier
                 .widthIn(max = 640.dp)
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            SmtpSummaryCard(
-                uiState = uiState,
-                onClick = { showSmtpSheet = true },
-            )
+            // Each branch is wrapped in its own Column so the outer spacing only
+            // separates sections, never the rows inside a section.
+            when (section) {
+                SettingsSection.MAIL -> Column {
+                    MailServiceScreen(
+                        uiState = uiState,
+                        onProviderChange = onProviderChange,
+                        onSenderChange = onSenderChange,
+                        onPasswordChange = onPasswordChange,
+                        onRecipientsChange = onRecipientsChange,
+                        onMailSubjectModeChange = onMailSubjectModeChange,
+                        onCustomMailSubjectChange = onCustomMailSubjectChange,
+                        onPasswordVisibilityChange = onPasswordVisibilityChange,
+                        onUseSenderAsRecipient = onUseSenderAsRecipient,
+                        onSave = onSave,
+                        onSendTest = onSendTest,
+                    )
+                }
 
-            Spacer(Modifier.height(16.dp))
-            KeywordSection(
-                keywords = uiState.keywords,
-                forwardAll = uiState.forwardAll,
-                onToggleForwardAll = onForwardAllChange,
-                onToggleKeyword = onToggleKeyword,
-                onRemoveKeyword = onRemoveKeyword,
-                onAddKeyword = onAddKeyword,
-            )
+                SettingsSection.SMS -> Column {
+                    KeywordSection(
+                        keywords = uiState.keywords,
+                        forwardAll = uiState.forwardAll,
+                        onToggleForwardAll = onForwardAllChange,
+                        onToggleKeyword = onToggleKeyword,
+                        onRemoveKeyword = onRemoveKeyword,
+                        onAddKeyword = onAddKeyword,
+                    )
+                }
 
-            Spacer(Modifier.height(16.dp))
-            SafeguardsCard(
-                notificationFallback = uiState.notificationFallback,
-                lowBatteryAlert = uiState.lowBatteryAlert,
-                lowBatteryPercent = uiState.lowBatteryPercent,
-                isTesting = uiState.isTesting,
-                onNotificationFallbackChange = onNotificationFallbackChange,
-                onLowBatteryChange = onLowBatteryChange,
-                onLowBatteryPercentChange = onLowBatteryPercentChange,
-                onLowBatteryPercentChangeFinished = onLowBatteryPercentChangeFinished,
-                onSendLowBatteryTest = onSendLowBatteryTest,
-            )
+                SettingsSection.SYSTEM -> Column {
+                    NotificationsSection(
+                        uiState = uiState,
+                        smsGranted = smsGranted,
+                        phoneGranted = phoneGranted,
+                        batteryExempt = batteryExempt,
+                        onNotificationFallbackChange = onNotificationFallbackChange,
+                        onLowBatteryChange = onLowBatteryChange,
+                        onLowBatteryPercentChange = onLowBatteryPercentChange,
+                        onLowBatteryPercentChangeFinished = onLowBatteryPercentChangeFinished,
+                        onSendLowBatteryTest = onSendLowBatteryTest,
+                        onRequestSmsPermission = onRequestSmsPermission,
+                        onRequestPhonePermission = onRequestPhonePermission,
+                        onOpenBatterySettings = onOpenBatterySettings,
+                    )
+                }
 
-            Spacer(Modifier.height(16.dp))
-            AppearanceCard(
-                themeMode = uiState.themeMode,
-                languageTag = uiState.languageTag,
-                onThemeModeChange = onThemeModeChange,
-                onLanguageChange = onLanguageChange,
-            )
-            Spacer(Modifier.height(16.dp))
+                SettingsSection.APPEARANCE -> Column {
+                    AppearanceSettingsSection(
+                        themeMode = uiState.themeMode,
+                        languageTag = uiState.languageTag,
+                        onThemeModeChange = onThemeModeChange,
+                        onLanguageChange = onLanguageChange,
+                    )
+                }
+            }
         }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MailServiceScreen(
+    uiState: SettingsUiState,
+    onProviderChange: (MailProvider) -> Unit,
+    onSenderChange: (String) -> Unit,
+    onPasswordChange: (String) -> Unit,
+    onRecipientsChange: (String) -> Unit,
+    onMailSubjectModeChange: (MailSubjectMode) -> Unit,
+    onCustomMailSubjectChange: (String) -> Unit,
+    onPasswordVisibilityChange: () -> Unit,
+    onUseSenderAsRecipient: () -> Unit,
+    onSave: () -> Unit,
+    onSendTest: () -> Unit,
+) {
+    var showSmtpSheet by rememberSaveable { mutableStateOf(false) }
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SmtpSummaryRow(uiState = uiState, onClick = { showSmtpSheet = true })
+        ThinDivider()
+        MailSubjectSection(
+            mode = uiState.mailSubjectMode,
+            customSubject = uiState.customMailSubject,
+            onModeChange = onMailSubjectModeChange,
+            onCustomSubjectChange = onCustomMailSubjectChange,
+        )
     }
 
     if (showSmtpSheet) {
@@ -211,62 +459,398 @@ fun SettingsScreen(
 }
 
 @Composable
-private fun SmtpSummaryCard(
+private fun NotificationsSection(
+    uiState: SettingsUiState,
+    smsGranted: Boolean,
+    phoneGranted: Boolean,
+    batteryExempt: Boolean,
+    onNotificationFallbackChange: (Boolean) -> Unit,
+    onLowBatteryChange: (Boolean) -> Unit,
+    onLowBatteryPercentChange: (Int) -> Unit,
+    onLowBatteryPercentChangeFinished: () -> Unit,
+    onSendLowBatteryTest: () -> Unit,
+    onRequestSmsPermission: () -> Unit,
+    onRequestPhonePermission: () -> Unit,
+    onOpenBatterySettings: () -> Unit,
+) {
+    SectionHeading(
+        text = stringResource(R.string.fallback_title),
+        icon = Icons.Outlined.Notifications,
+    )
+    Spacer(Modifier.height(8.dp))
+    ToggleRow(
+        title = stringResource(R.string.fallback_switch),
+        subtitle = stringResource(R.string.fallback_subtitle),
+        checked = uiState.notificationFallback,
+        onCheckedChange = onNotificationFallbackChange,
+    )
+    ThinDivider(modifier = Modifier.padding(vertical = 14.dp))
+
+    SectionHeading(
+        text = stringResource(R.string.battery_title),
+        icon = Icons.Outlined.Warning,
+    )
+    Spacer(Modifier.height(8.dp))
+    ToggleRow(
+        title = stringResource(R.string.battery_switch, uiState.lowBatteryPercent),
+        subtitle = stringResource(R.string.battery_subtitle),
+        checked = uiState.lowBatteryAlert,
+        onCheckedChange = onLowBatteryChange,
+    )
+    AnimatedVisibility(
+        visible = uiState.lowBatteryAlert,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
+        Column {
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                val activeTrack = MaterialTheme.colorScheme.primary
+                val inactiveTrack = MaterialTheme.colorScheme.outlineVariant
+                val sliderState = rememberSliderState(
+                    value = uiState.lowBatteryPercent.toFloat(),
+                    steps = SLIDER_STEP_COUNT,
+                    trackRange = Settings.MIN_LOW_BATTERY_PERCENT.toFloat()..
+                        Settings.MAX_LOW_BATTERY_PERCENT.toFloat(),
+                )
+                Slider(
+                    state = sliderState,
+                    onValueChange = { onLowBatteryPercentChange(percentageFromSlider(it)) },
+                    onValueChangeFinished = onLowBatteryPercentChangeFinished,
+                    colors = SliderDefaults.colors(
+                        thumbColor = MaterialTheme.colorScheme.primary,
+                        activeTrackColor = MaterialTheme.colorScheme.primary,
+                        inactiveTrackColor = MaterialTheme.colorScheme.outlineVariant,
+                        activeTickColor = MaterialTheme.colorScheme.onPrimary,
+                        inactiveTickColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    ),
+                    // A compact round thumb reads better than the tall M3 bar here.
+                    thumb = {
+                        Box(
+                            Modifier
+                                .size(18.dp)
+                                .background(MaterialTheme.colorScheme.primary, CircleShape),
+                        )
+                    },
+                    // Flat, gap-free track: the stock M3 track leaves a wide gap
+                    // before the thumb, which reads like a second, stray handle.
+                    track = { state ->
+                        val min = Settings.MIN_LOW_BATTERY_PERCENT.toFloat()
+                        val max = Settings.MAX_LOW_BATTERY_PERCENT.toFloat()
+                        val fraction = ((state.value - min) / (max - min)).coerceIn(0f, 1f)
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .height(20.dp)
+                                .drawBehind {
+                                    val thickness = 5.dp.toPx()
+                                    val top = (size.height - thickness) / 2f
+                                    val radius = CornerRadius(thickness / 2f)
+                                    drawRoundRect(
+                                        color = inactiveTrack,
+                                        topLeft = Offset(0f, top),
+                                        size = Size(size.width, thickness),
+                                        cornerRadius = radius,
+                                    )
+                                    drawRoundRect(
+                                        color = activeTrack,
+                                        topLeft = Offset(0f, top),
+                                        size = Size(size.width * fraction, thickness),
+                                        cornerRadius = radius,
+                                    )
+                                },
+                        )
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    text = stringResource(R.string.battery_percent_value, uiState.lowBatteryPercent),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 12.dp),
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            OutlinedButton(
+                onClick = onSendLowBatteryTest,
+                enabled = !uiState.isTesting,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.battery_test_button))
+            }
+        }
+    }
+    ThinDivider(modifier = Modifier.padding(vertical = 14.dp))
+
+    SectionHeading(
+        text = stringResource(R.string.system_permissions_title),
+        icon = Icons.Outlined.Settings,
+    )
+    Spacer(Modifier.height(4.dp))
+    StatusRow(
+        label = stringResource(R.string.status_sms_permission),
+        ok = smsGranted,
+        actionLabel = stringResource(R.string.status_grant),
+        onAction = onRequestSmsPermission,
+    )
+    ThinDivider()
+    StatusRow(
+        label = stringResource(R.string.status_phone_permission),
+        ok = phoneGranted,
+        actionLabel = stringResource(R.string.status_grant),
+        onAction = onRequestPhonePermission,
+    )
+    ThinDivider()
+    StatusRow(
+        label = stringResource(R.string.status_battery),
+        ok = batteryExempt,
+        actionLabel = stringResource(R.string.status_open_settings),
+        onAction = onOpenBatterySettings,
+    )
+}
+
+@Composable
+private fun ToggleRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    modifier: Modifier = Modifier,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.titleSmall)
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+/** 10..50 in 5% increments: 7 intermediate ticks between the two endpoints. */
+private const val SLIDER_STEP_COUNT = 7
+
+/** Snap the raw slider value to the nearest 5% tick inside the allowed range. */
+private fun percentageFromSlider(value: Float): Int =
+    ((Math.round(value / 5f) * 5))
+        .coerceAtLeast(Settings.MIN_LOW_BATTERY_PERCENT)
+        .coerceAtMost(Settings.MAX_LOW_BATTERY_PERCENT)
+
+@Composable
+private fun MailSubjectSection(
+    mode: MailSubjectMode,
+    customSubject: String,
+    modifier: Modifier = Modifier,
+    onModeChange: (MailSubjectMode) -> Unit,
+    onCustomSubjectChange: (String) -> Unit,
+) {
+    val options = listOf(
+        MailSubjectMode.DEVICE_MODEL to stringResource(R.string.subject_device_model),
+        MailSubjectMode.CUSTOM to stringResource(R.string.subject_custom),
+    )
+    val currentLabel = options.first { it.first == mode }.second
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        SectionHeading(
+            text = stringResource(R.string.subject_title),
+            icon = Icons.Outlined.Email,
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.subject_subtitle),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        ThinDivider(modifier = Modifier.padding(vertical = 12.dp))
+        ValueSelectorRow(
+            label = stringResource(R.string.subject_mode_label),
+            currentValue = currentLabel,
+            options = options,
+            onSelect = onModeChange,
+        )
+        AnimatedVisibility(
+            visible = mode == MailSubjectMode.CUSTOM,
+            enter = fadeIn() + expandVertically(),
+            exit = fadeOut() + shrinkVertically(),
+        ) {
+            Column {
+                Spacer(Modifier.height(12.dp))
+                KuriTextField(
+                    value = customSubject,
+                    onValueChange = onCustomSubjectChange,
+                    label = { Text(stringResource(R.string.subject_custom_hint)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AppearanceSettingsSection(
+    themeMode: ThemeMode,
+    languageTag: String,
+    modifier: Modifier = Modifier,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    onLanguageChange: (String) -> Unit,
+) {
+    val themeOptions = listOf(
+        ThemeMode.SYSTEM to stringResource(R.string.theme_follow_system),
+        ThemeMode.LIGHT to stringResource(R.string.theme_light),
+        ThemeMode.DARK to stringResource(R.string.theme_dark),
+    )
+    val languageOptions = listOf(
+        "" to stringResource(R.string.language_follow_system),
+        "zh-CN" to stringResource(R.string.language_zh),
+        "ja" to stringResource(R.string.language_ja),
+        "en" to stringResource(R.string.language_en),
+    )
+    val themeLabel = themeOptions.first { it.first == themeMode }.second
+    val languageLabel = languageOptions.firstOrNull { it.first == languageTag }?.second
+        ?: languageOptions.first().second
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        ValueSelectorRow(
+            label = stringResource(R.string.theme_title),
+            currentValue = themeLabel,
+            options = themeOptions,
+            onSelect = onThemeModeChange,
+        )
+        ThinDivider(modifier = Modifier.padding(vertical = 12.dp))
+        ValueSelectorRow(
+            label = stringResource(R.string.language_title),
+            currentValue = languageLabel,
+            options = languageOptions,
+            onSelect = onLanguageChange,
+        )
+    }
+}
+
+@Composable
+private fun <T> ValueSelectorRow(
+    label: String,
+    currentValue: String,
+    options: List<Pair<T, String>>,
+    modifier: Modifier = Modifier,
+    onSelect: (T) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Row(
+        modifier = modifier.fillMaxWidth().padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.weight(1f),
+        )
+        Box {
+            Row(
+                modifier = Modifier
+                    .clickable { expanded = true }
+                    .padding(horizontal = 4.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = currentValue,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    maxLines = 1,
+                )
+                Spacer(Modifier.width(6.dp))
+                Icon(
+                    imageVector = Icons.Outlined.ArrowDropDown,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            DropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+            ) {
+                options.forEach { (value, text) ->
+                    DropdownMenuItem(
+                        text = { Text(text) },
+                        onClick = {
+                            onSelect(value)
+                            expanded = false
+                        },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SmtpSummaryRow(
     uiState: SettingsUiState,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    KuriCard(modifier = modifier.clickable(onClick = onClick)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.secondaryContainer,
-                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-            ) {
-                Icon(
-                    Icons.Filled.Email,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .padding(10.dp),
-                )
-            }
-            Spacer(Modifier.size(14.dp))
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(R.string.config_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                if (uiState.configComplete) {
-                    Text(
-                        text = maskEmail(uiState.senderEmail),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = stringResource(
-                            R.string.config_recipient_count,
-                            recipientCount(uiState.recipientsText),
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.config_not_configured),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AppTheme.colors.warning,
-                    )
-                }
-            }
-            Spacer(Modifier.size(8.dp))
-            Icon(
-                Icons.Filled.ArrowDropDown,
-                contentDescription = stringResource(R.string.config_edit),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.MailOutline,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(Modifier.width(16.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.config_title),
+                style = MaterialTheme.typography.titleSmall,
             )
+            Spacer(Modifier.height(3.dp))
+            if (uiState.configComplete) {
+                Text(
+                    text = maskEmail(uiState.senderEmail),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    text = stringResource(
+                        R.string.config_recipient_count,
+                        recipientCount(uiState.recipientsText),
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else {
+                Text(
+                    text = stringResource(R.string.config_not_configured),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
+        Spacer(Modifier.width(8.dp))
+        StatusPill(
+            text = stringResource(
+                if (uiState.configComplete) R.string.settings_status_configured
+                else R.string.settings_status_not_configured,
+            ),
+            tone = if (uiState.configComplete) StatusPillTone.Positive else StatusPillTone.Warning,
+        )
+        Spacer(Modifier.width(6.dp))
+        Icon(
+            imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
@@ -353,7 +937,7 @@ private fun SmtpSheetContent(
                     Icon(
                         painter = painterResource(
                             if (uiState.passwordVisible) R.drawable.ic_visibility_off
-                            else R.drawable.ic_visibility
+                            else R.drawable.ic_visibility,
                         ),
                         contentDescription = stringResource(R.string.cd_visibility),
                         modifier = Modifier.size(20.dp),
@@ -411,204 +995,11 @@ private fun SmtpSheetContent(
 }
 
 @Composable
-private fun SafeguardsCard(
-    notificationFallback: Boolean,
-    lowBatteryAlert: Boolean,
-    lowBatteryPercent: Int,
-    isTesting: Boolean,
-    modifier: Modifier = Modifier,
-    onNotificationFallbackChange: (Boolean) -> Unit,
-    onLowBatteryChange: (Boolean) -> Unit,
-    onLowBatteryPercentChange: (Int) -> Unit,
-    onLowBatteryPercentChangeFinished: () -> Unit,
-    onSendLowBatteryTest: () -> Unit,
-) {
-    KuriCard(modifier = modifier) {
-        ToggleRow(
-            title = stringResource(R.string.fallback_switch),
-            subtitle = stringResource(R.string.fallback_subtitle),
-            checked = notificationFallback,
-            onCheckedChange = onNotificationFallbackChange,
-        )
-        HorizontalDivider(
-            color = IceHairlineBorder,
-            thickness = 1.dp,
-            modifier = Modifier.padding(vertical = 12.dp),
-        )
-        ToggleRow(
-            title = stringResource(R.string.battery_switch, lowBatteryPercent),
-            subtitle = stringResource(R.string.battery_subtitle),
-            checked = lowBatteryAlert,
-            onCheckedChange = onLowBatteryChange,
-        )
-        AnimatedVisibility(
-            visible = lowBatteryAlert,
-            enter = fadeIn() + expandVertically(),
-            exit = fadeOut() + shrinkVertically(),
-        ) {
-            Column {
-                Spacer(Modifier.height(12.dp))
-                val sliderState = rememberSliderState(
-                    value = lowBatteryPercent.toFloat(),
-                    steps = SLIDER_STEP_COUNT,
-                    trackRange = Settings.MIN_LOW_BATTERY_PERCENT.toFloat()..
-                        Settings.MAX_LOW_BATTERY_PERCENT.toFloat(),
-                )
-                // The hoisted value stays authoritative; pushing it back every
-                // recomposition mirrors what the deprecated value-based
-                // overload did internally, so dragging still feels identical.
-                sliderState.value = lowBatteryPercent.toFloat()
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Slider(
-                        state = sliderState,
-                        onValueChange = { onLowBatteryPercentChange(percentageFromSlider(it)) },
-                        onValueChangeFinished = onLowBatteryPercentChangeFinished,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Text(
-                        text = stringResource(R.string.battery_percent_value, lowBatteryPercent),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 12.dp),
-                    )
-                }
-                Spacer(Modifier.height(4.dp))
-                OutlinedButton(
-                    onClick = onSendLowBatteryTest,
-                    enabled = !isTesting,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.battery_test_button))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ToggleRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    modifier: Modifier = Modifier,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(text = title, style = MaterialTheme.typography.titleSmall)
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
-    }
-}
-
-/** 10..50 in 5% increments: 7 intermediate ticks between the two endpoints. */
-private const val SLIDER_STEP_COUNT = 7
-
-/** Snap the raw slider value to the nearest 5% tick inside the allowed range. */
-private fun percentageFromSlider(value: Float): Int =
-    ((Math.round(value / 5f) * 5))
-        .coerceAtLeast(Settings.MIN_LOW_BATTERY_PERCENT)
-        .coerceAtMost(Settings.MAX_LOW_BATTERY_PERCENT)
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AppearanceCard(
-    themeMode: ThemeMode,
-    languageTag: String,
-    modifier: Modifier = Modifier,
-    onThemeModeChange: (ThemeMode) -> Unit,
-    onLanguageChange: (String) -> Unit,
-) {
-    val themeOptions = listOf(
-        ThemeMode.SYSTEM to stringResource(R.string.theme_follow_system),
-        ThemeMode.LIGHT to stringResource(R.string.theme_light),
-        ThemeMode.DARK to stringResource(R.string.theme_dark),
+private fun ThinDivider(modifier: Modifier = Modifier) {
+    HorizontalDivider(
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.65f),
+        modifier = modifier,
     )
-    val languageOptions = listOf(
-        "" to stringResource(R.string.language_follow_system),
-        "zh-CN" to stringResource(R.string.language_zh),
-        "ja" to stringResource(R.string.language_ja),
-        "en" to stringResource(R.string.language_en),
-    )
-    val themeLabel = themeOptions.first { it.first == themeMode }.second
-    val languageLabel = languageOptions.firstOrNull { it.first == languageTag }?.second
-        ?: languageOptions.first().second
-
-    KuriCard(modifier = modifier) {
-        Text(
-            text = stringResource(R.string.appearance_general_title),
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Spacer(Modifier.height(16.dp))
-        ValueSelectorRow(
-            label = stringResource(R.string.theme_title),
-            currentValue = themeLabel,
-            options = themeOptions,
-            onSelect = onThemeModeChange,
-        )
-        HorizontalDivider(
-            color = IceHairlineBorder,
-            thickness = 1.dp,
-            modifier = Modifier.padding(vertical = 12.dp),
-        )
-        ValueSelectorRow(
-            label = stringResource(R.string.language_title),
-            currentValue = languageLabel,
-            options = languageOptions,
-            onSelect = onLanguageChange,
-        )
-    }
-}
-
-@Composable
-private fun <T> ValueSelectorRow(
-    label: String,
-    currentValue: String,
-    options: List<Pair<T, String>>,
-    modifier: Modifier = Modifier,
-    onSelect: (T) -> Unit,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.titleSmall,
-            modifier = Modifier.weight(1f),
-        )
-        Box {
-            FilterChip(
-                selected = true,
-                onClick = { expanded = true },
-                label = { Text(currentValue, maxLines = 1) },
-                trailingIcon = {
-                    Icon(
-                        Icons.Filled.ArrowDropDown,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                },
-            )
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false },
-            ) {
-                options.forEach { (value, text) ->
-                    DropdownMenuItem(
-                        text = { Text(text) },
-                        onClick = {
-                            onSelect(value)
-                            expanded = false
-                        },
-                    )
-                }
-            }
-        }
-    }
 }
 
 @Composable
@@ -622,9 +1013,9 @@ private fun providerName(provider: MailProvider): String = stringResource(
 
 @Preview(showBackground = true)
 @Composable
-private fun SettingsScreenPreview() {
+private fun SettingsHomeScreenPreview() {
     AppTheme {
-        SettingsScreen(
+        SettingsHomeScreen(
             uiState = SettingsUiState(
                 enabled = true,
                 senderEmail = "sender@gmail.com",
@@ -632,6 +1023,7 @@ private fun SettingsScreenPreview() {
                 keywords = Settings.DEFAULT_KEYWORDS,
                 configComplete = true,
             ),
+            onOpenSection = {},
         )
     }
 }

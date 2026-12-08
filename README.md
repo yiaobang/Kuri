@@ -42,9 +42,9 @@ By leaving the physical SIM safely at home in a dedicated spare Android phone co
 
 - **Direct SMTP Delivery**: Sends directly from your device to Gmail (`smtp.gmail.com`), QQ (`smtp.qq.com`) or 163 (`smtp.163.com`) over SSL on port 465 using a provider app password / authorization code—no relay server.
 - **Original Message Preservation**:
-  - **Email Subject**: Sender's phone number (e.g., `+861069xxxx`).
-  - **Email Body**: Exact original SMS text, appended with a clean SIM slot badge (`[SIM 1]`, `[SIM 2]`, or `[eSIM]`) and timestamp.
-- **Multi-SIM & eSIM Identification**: Detects physical SIM slots and eSIM profiles via `SubscriptionManager` and labels each forwarded message accordingly.
+  - **Email Subject**: Defaults to the spare phone's device model (e.g., `Pixel 8`); switch to a custom subject in **Settings → Email subject**.
+  - **Email Body**: Exact original SMS text, appended with a clean SIM slot badge (`[SIM 1]`, `[SIM 2]`) and timestamp.
+- **Multi-SIM Identification**: Detects the source SIM slot via `SubscriptionManager` and labels each forwarded message accordingly.
 - **Long SMS Concatenation**: Properly reassembles multi-part SMS PDUs before keyword matching and delivery.
 - **Flexible Keyword Filtering**:
   - Built-in verification keywords (`验证码`, `確認コード`, `認証コード`, `認証番号`, `verification code`, `one-time password`), fully editable with per-keyword toggles.
@@ -159,7 +159,7 @@ After installing, open Kuri and check the **Environment checks** card on the hom
 | Check | Why it is needed | What to do |
 | --- | --- | --- |
 | SMS receive & read | Core forwarding (`RECEIVE_SMS` / `READ_SMS`) | Tap **Grant**, or allow SMS permission in system Settings |
-| Phone state | Labels the source SIM slot / eSIM (`READ_PHONE_STATE`) | Tap **Grant** in the card |
+| Phone state | Labels the source SIM slot (`READ_PHONE_STATE`) | Tap **Grant** in the card |
 | Battery optimization whitelist | Keeps forwarding alive while the spare phone is idle | Tap **Open settings** and choose "Don't optimize" for Kuri |
 | Sender & recipient configuration | Sender address, app password / authorization code, at least one recipient | Open **Settings → SMTP configuration** and save |
 

@@ -1,16 +1,15 @@
 package com.yiaobang.kuri.ui.components
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -24,24 +23,10 @@ import androidx.compose.ui.unit.dp
 import com.yiaobang.kuri.R
 import com.yiaobang.kuri.ui.theme.KuriTheme
 
-@Composable
-fun StatusCheckCard(
-    title: String,
-    modifier: Modifier = Modifier,
-    icon: @Composable () -> Unit = {},
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    KuriCard(modifier = modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            icon()
-            Spacer(Modifier.width(8.dp))
-            Text(text = title, style = MaterialTheme.typography.titleMedium)
-        }
-        Spacer(Modifier.height(8.dp))
-        Column(content = content)
-    }
-}
-
+/**
+ * Flat, card-free environment row. The whole row may navigate to a related
+ * settings page while the trailing action keeps the original permission flow.
+ */
 @Composable
 fun StatusRow(
     label: String,
@@ -49,32 +34,37 @@ fun StatusRow(
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
+    onOpen: (() -> Unit)? = null,
 ) {
     Row(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
+            .padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         StatusIcon(ok = ok)
-        Spacer(Modifier.width(8.dp))
+        Spacer(Modifier.width(10.dp))
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.weight(1f),
         )
-        if (actionLabel != null && onAction != null && !ok) {
+        if (!ok && actionLabel != null && onAction != null) {
             TextButton(onClick = onAction) { Text(actionLabel) }
+        } else {
+            StatusPill(
+                text = stringResource(if (ok) R.string.status_ok else R.string.status_missing),
+                tone = if (ok) StatusPillTone.Positive else StatusPillTone.Warning,
+            )
         }
     }
 }
 
 @Composable
 private fun StatusIcon(ok: Boolean, modifier: Modifier = Modifier) {
-    val glyph: ImageVector = if (ok) Icons.Filled.CheckCircle else Icons.Filled.Warning
-    val tint = if (ok) {
-        KuriTheme.colors.success
-    } else {
-        KuriTheme.colors.warning
-    }
+    val glyph: ImageVector = if (ok) Icons.Outlined.CheckCircle else Icons.Outlined.Warning
+    val tint = if (ok) KuriTheme.colors.success else KuriTheme.colors.warning
     Icon(
         imageVector = glyph,
         contentDescription = stringResource(if (ok) R.string.status_ok else R.string.status_missing),
