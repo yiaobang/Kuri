@@ -29,15 +29,15 @@
 ## 界面预览
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="screenshots/cn-b.webp">
-    <source media="(prefers-color-scheme: light)" srcset="screenshots/cn-w.webp">
-    <img src="screenshots/cn-w.webp" width="900" alt="Kuri 概览页与设置页（简体中文）">
-  </picture>
+  <img src="screenshots/cn-b.webp" width="900" alt="Kuri 概览页与设置页（简体中文）— 深色主题">
+  <br>
+  <sub><b>深色主题</b></sub>
 </p>
 
 <p align="center">
-  <sub>概览页与设置页。预览图会跟随你的 GitHub 主题，自动切换显示深色或浅色界面。</sub>
+  <img src="screenshots/cn-w.webp" width="900" alt="Kuri 概览页与设置页（简体中文）— 浅色主题">
+  <br>
+  <sub><b>浅色主题</b></sub>
 </p>
 
 ---

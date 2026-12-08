@@ -29,15 +29,15 @@ By leaving the physical SIM safely at home in a dedicated spare Android phone co
 ## Screenshots
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="screenshots/en-b.webp">
-    <source media="(prefers-color-scheme: light)" srcset="screenshots/en-w.webp">
-    <img src="screenshots/en-w.webp" width="900" alt="Kuri overview and settings screens in English">
-  </picture>
+  <img src="screenshots/en-b.webp" width="900" alt="Kuri overview and settings screens in English — dark theme">
+  <br>
+  <sub><b>Dark theme</b></sub>
 </p>
 
 <p align="center">
-  <sub>Overview and settings — the preview follows your GitHub theme, showing the dark or light UI accordingly.</sub>
+  <img src="screenshots/en-w.webp" width="900" alt="Kuri overview and settings screens in English — light theme">
+  <br>
+  <sub><b>Light theme</b></sub>
 </p>
 
 ---

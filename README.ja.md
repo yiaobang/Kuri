@@ -29,15 +29,15 @@
 ## スクリーンショット
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="screenshots/ja-b.webp">
-    <source media="(prefers-color-scheme: light)" srcset="screenshots/ja-w.webp">
-    <img src="screenshots/ja-w.webp" width="900" alt="Kuri の概要画面と設定画面（日本語）">
-  </picture>
+  <img src="screenshots/ja-b.webp" width="900" alt="Kuri の概要画面と設定画面（日本語）— ダークテーマ">
+  <br>
+  <sub><b>ダークテーマ</b></sub>
 </p>
 
 <p align="center">
-  <sub>概要と設定画面。GitHub のテーマに追従し、ダーク／ライトの UI を自動で切り替えて表示します。</sub>
+  <img src="screenshots/ja-w.webp" width="900" alt="Kuri の概要画面と設定画面（日本語）— ライトテーマ">
+  <br>
+  <sub><b>ライトテーマ</b></sub>
 </p>
 
 ---
