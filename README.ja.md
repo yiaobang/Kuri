@@ -28,13 +28,17 @@
 
 ## スクリーンショット
 
-| スプラッシュ | ホーム / 概要 |
-| :---: | :---: |
-| <img src="screenshots/splash.png" width="230" alt="Kuri スプラッシュ画面"> | <img src="screenshots/home.png" width="230" alt="Kuri ホーム画面：転送スイッチ・統計・環境チェック"> |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="screenshots/ja-b.webp">
+    <source media="(prefers-color-scheme: light)" srcset="screenshots/ja-w.webp">
+    <img src="screenshots/ja-w.webp" width="900" alt="Kuri の概要画面と設定画面（日本語）">
+  </picture>
+</p>
 
-| 設定 | SMTP 設定シート |
-| :---: | :---: |
-| <img src="screenshots/settings.png" width="230" alt="Kuri 設定画面"> | <img src="screenshots/smtp-sheet.png" width="230" alt="Kuri SMTP 設定のボトムシート"> |
+<p align="center">
+  <sub>概要と設定画面。GitHub のテーマに追従し、ダーク／ライトの UI を自動で切り替えて表示します。</sub>
+</p>
 
 ---
 

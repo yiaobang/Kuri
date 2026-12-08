@@ -28,13 +28,17 @@ By leaving the physical SIM safely at home in a dedicated spare Android phone co
 
 ## Screenshots
 
-| Splash | Home / Overview |
-| :---: | :---: |
-| <img src="screenshots/splash.png" width="230" alt="Kuri splash screen"> | <img src="screenshots/home.png" width="230" alt="Kuri home screen with service control and environment checks"> |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="screenshots/en-b.webp">
+    <source media="(prefers-color-scheme: light)" srcset="screenshots/en-w.webp">
+    <img src="screenshots/en-w.webp" width="900" alt="Kuri overview and settings screens in English">
+  </picture>
+</p>
 
-| Settings | SMTP configuration sheet |
-| :---: | :---: |
-| <img src="screenshots/settings.png" width="230" alt="Kuri settings screen"> | <img src="screenshots/smtp-sheet.png" width="230" alt="Kuri SMTP configuration bottom sheet"> |
+<p align="center">
+  <sub>Overview and settings — the preview follows your GitHub theme, showing the dark or light UI accordingly.</sub>
+</p>
 
 ---
 

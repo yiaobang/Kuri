@@ -6,18 +6,12 @@
 
 **短信自动转发至邮箱（SMS to Email · Automatic Forwarding）**
 
-|                      |                         |                     |
-| -------------------- | ----------------------- | ------------------- |
-| [English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) |
+[English](README.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
-![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
-
-![Platform](https://img.shields.io/badge/platform-Android%208%2B-3DDC84?style=flat-square\&logo=android\&logoColor=white)
-
-![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?style=flat-square\&logo=kotlin\&logoColor=white)
-
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Android%208%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
+![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square)
-
 ![Distribution](https://img.shields.io/badge/distribution-source--only-orange?style=flat-square)
 
 > **仅提供源码。** 不发布预编译 APK 或安装包，请自行从源码构建并安装到备用 Android 手机。
@@ -34,13 +28,17 @@
 
 ## 界面预览
 
-|                 启动页                 |                    首页 / 概览                    |
-| :---------------------------------: | :-------------------------------------------: |
-| ![Kuri 启动页](screenshots/splash.png) | ![Kuri 首页：转发开关、统计与环境自检](screenshots/home.png) |
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="screenshots/cn-b.webp">
+    <source media="(prefers-color-scheme: light)" srcset="screenshots/cn-w.webp">
+    <img src="screenshots/cn-w.webp" width="900" alt="Kuri 概览页与设置页（简体中文）">
+  </picture>
+</p>
 
-|                  设置页                  |                    SMTP 配置抽屉                    |
-| :-----------------------------------: | :---------------------------------------------: |
-| ![Kuri 设置页](screenshots/settings.png) | ![Kuri SMTP 配置底部抽屉](screenshots/smtp-sheet.png) |
+<p align="center">
+  <sub>概览页与设置页。预览图会跟随你的 GitHub 主题，自动切换显示深色或浅色界面。</sub>
+</p>
 
 ---
 
