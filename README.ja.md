@@ -12,9 +12,9 @@
 ![Platform](https://img.shields.io/badge/platform-Android%208%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square)
-![Distribution](https://img.shields.io/badge/distribution-source--only-orange?style=flat-square)
+[![Releases](https://img.shields.io/badge/download-GitHub%20Releases-blue?style=flat-square)](https://github.com/yiaobang/Kuri/releases)
 
-> **ソースのみのプロジェクトです。** ビルド済み APK やインストーラーは公開していません。ソースからビルドし、ご自身のサブ機にインストールしてください。
+> **オープンソース・検証可能。** GitHub Releases の APK は公開ソースから GitHub Actions によって自動ビルド・署名されており（`SHA256SUMS.txt` 同梱）、ご自身でソースからビルドしてインストールすることもできます。
 
 ---
 
@@ -74,13 +74,7 @@
 
 ## セットアップ手順
 
-サブ機は **Android 8.0 以上（API 26+）** が必要です。ソースからのビルドには **JDK 25** と **Android SDK platform 37** を使用します。
-
-### 2つの進め方
-
-- **ビルドに慣れていない場合**：AI コーディングアシスタントで本リポジトリを開き、以下のプロンプトを送ると、ソース監査と 2 つのスクリプト実行を任せられます：
-  > *「Kuri リポジトリのソースを監査し、選択した SMTP プロバイダーへの直接送信以外に通信や不審な処理がないか確認してください。JDK 25 / Android SDK 37 の設定を確認したうえで、README に従って `create-keystore.bat` と `release.bat` を実行し、署名済み APK を作成してください。キーストアのパスワードは事前に私に確認してください。」*
-- **自分でビルドしたい場合**：以下の手順をそのまま進めてください。
+サブ機は **Android 8.0 以上（API 26+）** が必要です。ソースから自分でビルドする場合は、**JDK 25** と **Android SDK platform 37** も必要です。
 
 ### 1. SMTP のアプリパスワード / 認証コードを準備する
 
@@ -89,9 +83,23 @@
 3. Kuri に送信元メールアドレス、16 桁以上のパスワード / 認証コード、転送先メールアドレスを入力します。
 4. 「テストメールを送信」で疎通確認してから、転送を有効にしてください。
 
-### 2. 署名付き Release APK をビルドしてインストール
+### 2. Kuri をインストールする
 
-ビルド済み APK も署名情報もリポジトリには含まれていません。自分用のキーストアを作成し、Gradle に設定してからビルド・インストールしてください。
+#### 方法 1：GitHub Releases からダウンロード（一般ユーザー向け・推奨）
+
+1. 本リポジトリの [GitHub Releases](https://github.com/yiaobang/Kuri/releases) ページから最新版の `Kuri-*.apk` をダウンロードします。
+2. 公開されている APK は、本リポジトリの公開ソースから GitHub Actions によって自動ビルド・署名されたもので、ファイル整合性を検証できる `SHA256SUMS.txt` も同梱されています。
+3. APK をサブ機の Android 端末に転送してインストールします。
+
+> **ご注意：** Google Play 未公開の独自署名オープンソース APK をインストールする際、Android システムや Play Protect から提供元不明アプリの警告が表示される場合がありますが、これは正常な挙動です。本リポジトリの Releases から取得したファイルであることを確認のうえ、インストールを続行してください。
+
+#### 方法 2：ソースから自分でビルドする
+
+より高いセキュリティ監査要件があり、ご自身のキーストアで署名してビルドしたい場合は、ローカルでビルドできます：
+
+- **ビルドに慣れていない場合**：AI コーディングアシスタントで本リポジトリを開き、以下のプロンプトを送ると、ソース監査と 2 つのスクリプト実行を任せられます：
+  > *「Kuri リポジトリのソースを監査し、選択した SMTP プロバイダーへの直接送信以外に通信や不審な処理がないか確認してください。JDK 25 / Android SDK 37 の設定を確認したうえで、README に従って `create-keystore.bat` と `release.bat` を実行し、署名済み APK を作成してください。キーストアのパスワードは事前に私に確認してください。」*
+- **自分でビルドしたい場合**：以下の手順でキーストアを作成し、Gradle を設定してビルドしてください：
 
 1. リポジトリをクローンします：
 

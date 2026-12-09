@@ -12,9 +12,9 @@
 ![Platform](https://img.shields.io/badge/platform-Android%208%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square)
-![Distribution](https://img.shields.io/badge/distribution-source--only-orange?style=flat-square)
+[![Releases](https://img.shields.io/badge/download-GitHub%20Releases-blue?style=flat-square)](https://github.com/yiaobang/Kuri/releases)
 
-> **Source-only project.** No prebuilt APK or installer is published. Build from source and install it on your own spare Android device.
+> **Open-source & verifiable.** Prebuilt Release APKs are automatically built and signed by GitHub Actions directly from public source (with `SHA256SUMS.txt`), or you can build from source yourself.
 
 ---
 
@@ -74,13 +74,7 @@ By leaving the physical SIM safely at home in a dedicated spare Android phone co
 
 ## Prerequisites & Setup
 
-The spare phone needs **Android 8.0+ (API 26)**. Building from source requires **JDK 25** and **Android SDK platform 37**.
-
-### Two ways to build
-
-- **New to Android builds?** Open this repository in your AI coding assistant and send it this prompt; it can audit the source and run the two scripts for you:
-  > *"Audit this Kuri repository to confirm there are no hidden network endpoints or malicious behaviors (only direct SMTP to the selected provider), verify the JDK 25 / Android SDK 37 setup, then run `create-keystore.bat` and `release.bat` to produce a signed APK. Ask me before choosing keystore passwords."*
-- **Comfortable with the command line?** Just follow the steps below.
+The spare phone needs **Android 8.0+ (API 26)**. If you choose to build from source, you will also need **JDK 25** and **Android SDK platform 37**.
 
 ### 1. Prepare an SMTP app password
 
@@ -89,9 +83,23 @@ The spare phone needs **Android 8.0+ (API 26)**. Building from source requires *
 3. In Kuri, enter that sender address, the 16+ character credential, and one or more destination email addresses.
 4. Tap **Send test email** to verify delivery before enabling forwarding.
 
-### 2. Build & Install a Signed Release APK
+### 2. Install Kuri
 
-No prebuilt APK or signing credentials are provided. Create your own keystore, configure Gradle, then build and install.
+#### Option 1: Download from GitHub Releases (Recommended)
+
+1. Go to the [GitHub Releases](https://github.com/yiaobang/Kuri/releases) page and download the latest `Kuri-*.apk`.
+2. Every release APK is automatically built and signed by GitHub Actions directly from this repository's public source code, and comes with a `SHA256SUMS.txt` file so you can verify file integrity.
+3. Transfer the APK to your spare Android phone and install it.
+
+> **Note:** Because Kuri is not published on Google Play, Android or Play Protect may show an "unknown source" or "unrecognized app" warning when installing an independently signed open-source APK. This is expected—confirm the file came from this repository's Releases and choose to continue installing.
+
+#### Option 2: Build from Source
+
+If you prefer to audit the code and sign the APK with your own keystore, you can build locally:
+
+- **New to Android builds?** Open this repository in your AI coding assistant and send it this prompt; it can audit the source and run the two scripts for you:
+  > *"Audit this Kuri repository to confirm there are no hidden network endpoints or malicious behaviors (only direct SMTP to the selected provider), verify the JDK 25 / Android SDK 37 setup, then run `create-keystore.bat` and `release.bat` to produce a signed APK. Ask me before choosing keystore passwords."*
+- **Comfortable with the command line?** Follow the steps below to create your own keystore, configure Gradle, and build:
 
 1. Clone the repository:
 

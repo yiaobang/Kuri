@@ -12,9 +12,9 @@
 ![Platform](https://img.shields.io/badge/platform-Android%208%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.5.0-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![UI](https://img.shields.io/badge/UI-Jetpack%20Compose-4285F4?style=flat-square)
-![Distribution](https://img.shields.io/badge/distribution-source--only-orange?style=flat-square)
+[![Releases](https://img.shields.io/badge/download-GitHub%20Releases-blue?style=flat-square)](https://github.com/yiaobang/Kuri/releases)
 
-> **仅提供源码。** 不发布预编译 APK 或安装包，请自行从源码构建并安装到备用 Android 手机。
+> **开源可验证。** GitHub Releases 中的安装包由 GitHub Actions 直接从公开源码自动构建并签名（附带 `SHA256SUMS.txt` 校验文件），也可自行从源码编译安装。
 
 ---
 
@@ -74,13 +74,7 @@
 
 ## 使用前准备
 
-备用手机需 **Android 8.0+（API 26）**；从源码构建需要 **JDK 25** 与 **Android SDK platform 37**。
-
-### 两条路径
-
-- **小白 / 初次接触 Android 打包**：用你自己的 AI 编码助手打开本仓库，把下面这段提示词发给他，让他审计源码并代跑两个脚本：
-  > *“请审计 Kuri 仓库源码，确认除了直连所选 SMTP 服务商外无其他网络请求或恶意逻辑；检查 JDK 25 / Android SDK 37 环境，然后按 README 运行 `create-keystore.bat` 和 `release.bat` 生成签名 APK。密钥库密码请先问我再填。”*
-- **熟悉 Android 打包**：直接按下面的步骤自己来。
+备用手机需 **Android 8.0+（API 26）**；如选择从源码自行编译，还需准备 **JDK 25** 与 **Android SDK platform 37**。
 
 ### 1. 准备 SMTP 应用密码 / 授权码
 
@@ -89,9 +83,23 @@
 3. 在 Kuri 中填写发件邮箱、16 位以上的密码 / 授权码，以及一个或多个目的收件邮箱。
 4. 点击「发送测试邮件」确认连通性，再开启转发。
 
-### 2. 构建并安装签名版 Release APK
+### 2. 安装 Kuri
 
-仓库不提供预编译 APK，也不包含签名凭据。请自行创建密钥库、配置 Gradle，然后构建安装。
+#### 方式一：从 GitHub Releases 下载安装（推荐普通用户）
+
+1. 前往本仓库的 [GitHub Releases](https://github.com/yiaobang/Kuri/releases) 页面下载最新版 `Kuri-*.apk`。
+2. 该安装包由 GitHub Actions 直接从本仓库公开源码自动构建并签名，同时附带 `SHA256SUMS.txt` 校验文件，可用于核对文件完整性。
+3. 将 APK 传至备用 Android 手机并安装。
+
+> **提示：** 由于本应用未上架 Google Play，安装独立签名的开源 APK 时，系统或 Play Protect 可能会弹出「未知来源」或风险提示，属于正常现象；确认下载来源为本仓库 Releases 后选择继续安装即可。
+
+#### 方式二：从源码自行编译
+
+如果你有更高的安全审计需求，希望使用自己的密钥库本地签名构建，可按以下方式编译安装：
+
+- **小白 / 初次接触 Android 打包**：用你自己的 AI 编码助手打开本仓库，把下面这段提示词发给他，让他审计源码并代跑两个脚本：
+  > *“请审计 Kuri 仓库源码，确认除了直连所选 SMTP 服务商外无其他网络请求或恶意逻辑；检查 JDK 25 / Android SDK 37 环境，然后按 README 运行 `create-keystore.bat` 和 `release.bat` 生成签名 APK。密钥库密码请先问我再填。”*
+- **熟悉 Android 打包**：按下面步骤创建密钥库、配置 Gradle 并自行构建：
 
 1. 克隆仓库：
 

@@ -40,10 +40,19 @@ configure<ApplicationExtension> {
     signingConfigs {
         // Values are never checked into Git. Debug builds do not depend on this config.
         create("release") {
-            releaseStoreFile?.let { storeFile = it }
-            localProperty("release.storePassword")?.let { storePassword = it }
-            localProperty("release.keyAlias")?.let { keyAlias = it }
-            localProperty("release.keyPassword")?.let { keyPassword = it }
+            val envStoreFile = System.getenv("KEYSTORE_FILE")
+                ?.takeIf { it.isNotBlank() }
+                ?.let { file(it) }
+            (envStoreFile ?: releaseStoreFile)?.let { storeFile = it }
+
+            (System.getenv("KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
+                ?: localProperty("release.storePassword"))?.let { storePassword = it }
+
+            (System.getenv("KEY_ALIAS")?.takeIf { it.isNotBlank() }
+                ?: localProperty("release.keyAlias"))?.let { keyAlias = it }
+
+            (System.getenv("KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+                ?: localProperty("release.keyPassword"))?.let { keyPassword = it }
         }
     }
 
