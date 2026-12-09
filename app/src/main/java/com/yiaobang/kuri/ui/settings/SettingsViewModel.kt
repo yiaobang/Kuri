@@ -18,13 +18,17 @@ import com.yiaobang.kuri.sms.SlotFilter
 import com.yiaobang.kuri.util.LocaleManager
 import com.yiaobang.kuri.work.BatteryAlerts
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.util.UUID
 
@@ -39,6 +43,9 @@ class SettingsViewModel(
 
     private val _effects = Channel<SettingsEffect>(Channel.BUFFERED)
     val effects = _effects.receiveAsFlow()
+
+    private val saveMutex = Mutex()
+    private var debouncePersistJob: Job? = null
 
     init {
         // Loads EncryptedSharedPreferences off the main thread.
@@ -104,11 +111,11 @@ class SettingsViewModel(
 
     fun onProviderChange(value: MailProvider) = persist { copy(provider = value) }
 
-    fun onSenderChange(value: String) = persist { copy(senderEmail = value) }
+    fun onSenderChange(value: String) = persist(debounceMs = TEXT_DEBOUNCE_MS) { copy(senderEmail = value) }
 
-    fun onPasswordChange(value: String) = persist { copy(appPassword = value) }
+    fun onPasswordChange(value: String) = persist(debounceMs = TEXT_DEBOUNCE_MS) { copy(appPassword = value) }
 
-    fun onRecipientsChange(value: String) = persist { copy(recipientsText = value) }
+    fun onRecipientsChange(value: String) = persist(debounceMs = TEXT_DEBOUNCE_MS) { copy(recipientsText = value) }
 
     fun onForwardAllChange(value: Boolean) = persist { copy(forwardAll = value) }
 
@@ -132,7 +139,8 @@ class SettingsViewModel(
 
     fun onMailSubjectModeChange(mode: MailSubjectMode) = persist { copy(mailSubjectMode = mode) }
 
-    fun onCustomMailSubjectChange(value: String) = persist { copy(customMailSubject = value) }
+    fun onCustomMailSubjectChange(value: String) =
+        persist(debounceMs = TEXT_DEBOUNCE_MS) { copy(customMailSubject = value) }
 
     fun onThemeModeChange(mode: ThemeMode) {
         AppContainer.appearanceStore.set(mode)
@@ -164,8 +172,11 @@ class SettingsViewModel(
     fun onRemoveKeyword(id: String) = persist { copy(keywords = keywords.filterNot { it.id == id }) }
 
     fun save() {
+        debouncePersistJob?.cancel()
         val settings = _uiState.value.toSettings()
-        viewModelScope.launch(Dispatchers.IO) { settingsStore.save(settings) }
+        viewModelScope.launch(Dispatchers.IO) {
+            saveMutex.withLock { settingsStore.save(settings) }
+        }
         emitSnackbar(getApplication<Application>().getString(R.string.config_saved))
     }
 
@@ -217,16 +228,19 @@ class SettingsViewModel(
         }
     }
 
-    private fun persist(transform: SettingsUiState.() -> SettingsUiState) {
-        var toSave: Settings? = null
+    private fun persist(
+        debounceMs: Long = 0L,
+        transform: SettingsUiState.() -> SettingsUiState,
+    ) {
         _uiState.update { state ->
             val next = state.transform()
-            val settings = next.toSettings()
-            toSave = settings
-            next.copy(configComplete = settings.isConfigComplete)
+            next.copy(configComplete = next.toSettings().isConfigComplete)
         }
-        val snapshot = toSave ?: return
-        viewModelScope.launch(Dispatchers.IO) { settingsStore.save(snapshot) }
+        debouncePersistJob?.cancel()
+        debouncePersistJob = viewModelScope.launch(Dispatchers.IO) {
+            if (debounceMs > 0L) delay(debounceMs)
+            saveMutex.withLock { settingsStore.save(_uiState.value.toSettings()) }
+        }
     }
 
     private fun emitSnackbar(text: String) {
@@ -237,7 +251,7 @@ class SettingsViewModel(
         enabled = enabled,
         provider = provider,
         senderEmail = senderEmail.trim(),
-        appPassword = appPassword,
+        appPassword = appPassword.replace(Regex("\\s+"), ""),
         recipients = recipientsText.split(Regex("[,\\n;]"))
             .map { it.trim() }
             .filter { it.contains('@') }
@@ -257,6 +271,8 @@ class SettingsViewModel(
     )
 
     companion object {
+        private const val TEXT_DEBOUNCE_MS = 300L
+
         fun factory(application: Application): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")

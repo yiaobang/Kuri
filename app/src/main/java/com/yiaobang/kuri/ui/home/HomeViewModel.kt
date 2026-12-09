@@ -68,6 +68,8 @@ class HomeViewModel(
             smsGranted = checker.smsGranted(),
             phoneGranted = checker.phoneGranted(),
             batteryExempt = checker.batteryOptimizationIgnored(),
+            notificationFallback = settings.notificationFallback,
+            notificationAccessGranted = checker.notificationAccessGranted(),
             configComplete = settings.isConfigComplete,
         )
     }
@@ -89,20 +91,23 @@ class HomeViewModel(
             }
             // The 45-min battery sweep is likewise owned by the master switch.
             workScheduler.updateBatteryMonitoring(enabled)
+            if (!enabled) workScheduler.cancelLowBattery()
             applySnapshot()
         }
     }
 
     fun retry(log: ForwardLog) {
-        logStore.update(log.id, ForwardStatus.PENDING, null)
-        workScheduler.enqueue(log.copy(status = ForwardStatus.PENDING, error = null), replace = true)
-        refresh()
+        viewModelScope.launch(Dispatchers.IO) {
+            logStore.update(log.id, ForwardStatus.PENDING, null)
+            workScheduler.enqueue(log.copy(status = ForwardStatus.PENDING, error = null), replace = true)
+            applySnapshot()
+        }
     }
 
     fun clearLogs() {
-        logStore.clear()
-        refresh()
-        viewModelScope.launch {
+        viewModelScope.launch(Dispatchers.IO) {
+            logStore.clear()
+            applySnapshot()
             _effects.send(HomeEffect(getApplication<Application>().getString(R.string.log_cleared)))
         }
     }

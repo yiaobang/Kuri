@@ -77,7 +77,7 @@ class LogStore(context: Context) {
         }
         val temp = File(file.parentFile, "$FILE_NAME.tmp")
         temp.writeText(array.toString(), Charsets.UTF_8)
-        if (file.exists() && !file.delete()) temp.delete() else temp.renameTo(file)
+        if (!temp.renameTo(file)) temp.delete()
     }
 
     private companion object {

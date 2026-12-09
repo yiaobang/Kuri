@@ -97,6 +97,8 @@
     <string name="fallback_title">通知兜底</string>
     <string name="fallback_switch">启用通知监听兜底</string>
     <string name="fallback_subtitle">捕获系统短信应用的 RCS / 富媒体消息，自动去重</string>
+    <string name="fallback_permission_label">通知使用权</string>
+    <string name="home_env_pending_notification">通知使用权</string>
     <string name="battery_title">低电量提醒</string>
     <string name="battery_switch">电量低于 %1$d%% 时发邮件提醒</string>
     <string name="battery_subtitle">备用机每 12 小时最多提醒一次</string>

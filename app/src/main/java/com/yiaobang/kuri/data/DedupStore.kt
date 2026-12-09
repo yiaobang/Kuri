@@ -28,9 +28,14 @@ class DedupStore(context: Context) {
     }
 
     fun fingerprint(sender: String, body: String): String {
-        val normalized = KeywordMatcher.normalize(body)
+        val stripped = if (sender.isNotBlank() && body.startsWith("$sender: ")) {
+            body.removePrefix("$sender: ")
+        } else {
+            body
+        }
+        val normalized = KeywordMatcher.normalize(stripped).trim()
         val digest = MessageDigest.getInstance("SHA-256")
-            .digest("$sender\u0000$normalized".toByteArray(Charsets.UTF_8))
+            .digest(normalized.toByteArray(Charsets.UTF_8))
         return digest.joinToString("") { "%02x".format(it) }
     }
 
@@ -55,7 +60,7 @@ class DedupStore(context: Context) {
         entries.forEach { (hash, at) -> array.put(JSONObject().put("hash", hash).put("at", at)) }
         val temp = File(file.parentFile, "$FILE_NAME.tmp")
         temp.writeText(array.toString(), Charsets.UTF_8)
-        if (file.exists() && !file.delete()) temp.delete() else temp.renameTo(file)
+        if (!temp.renameTo(file)) temp.delete()
     }
 
     private companion object {

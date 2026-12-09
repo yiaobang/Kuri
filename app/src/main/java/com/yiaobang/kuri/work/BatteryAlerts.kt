@@ -72,7 +72,15 @@ object BatteryAlerts {
         if (!s.enabled || !s.lowBatteryAlert) return false
 
         val snapshot = state ?: readState(context)
-        if (snapshot.charging || snapshot.level <= 0) return false
+        if (snapshot.charging) {
+            if (snapshot.level >= s.lowBatteryPercent + RECOVERY_MARGIN_PERCENT &&
+                AppContainer.settingsStore.lastBatteryAlertAt() != 0L
+            ) {
+                AppContainer.settingsStore.markBatteryAlert(0L)
+            }
+            return false
+        }
+        if (snapshot.level <= 0) return false
         if (snapshot.level > s.lowBatteryPercent) return false
 
         val now = System.currentTimeMillis()
@@ -83,4 +91,6 @@ object BatteryAlerts {
         AppContainer.workScheduler.enqueueLowBattery()
         return true
     }
+
+    private const val RECOVERY_MARGIN_PERCENT = 10
 }

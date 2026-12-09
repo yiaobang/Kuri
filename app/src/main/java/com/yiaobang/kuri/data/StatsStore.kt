@@ -38,7 +38,7 @@ class StatsStore(context: Context) {
     private fun writeLocked(data: JSONObject) {
         val temp = File(file.parentFile, "$FILE_NAME.tmp")
         temp.writeText(data.toString(), Charsets.UTF_8)
-        if (file.exists() && !file.delete()) temp.delete() else temp.renameTo(file)
+        if (!temp.renameTo(file)) temp.delete()
     }
 
     private companion object {

@@ -105,10 +105,12 @@ fun SettingsRoute(
     smsGranted: Boolean = false,
     phoneGranted: Boolean = false,
     batteryExempt: Boolean = false,
+    notificationAccessGranted: Boolean = false,
     onOpenSection: (SettingsSection) -> Unit = {},
     onRequestSmsPermission: () -> Unit = {},
     onRequestPhonePermission: () -> Unit = {},
     onOpenBatterySettings: () -> Unit = {},
+    onOpenNotificationListenerSettings: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
@@ -136,6 +138,7 @@ fun SettingsRoute(
         smsGranted = smsGranted,
         phoneGranted = phoneGranted,
         batteryExempt = batteryExempt,
+        notificationAccessGranted = notificationAccessGranted,
         onProviderChange = viewModel::onProviderChange,
         onSenderChange = viewModel::onSenderChange,
         onPasswordChange = viewModel::onPasswordChange,
@@ -161,6 +164,7 @@ fun SettingsRoute(
         onRequestSmsPermission = onRequestSmsPermission,
         onRequestPhonePermission = onRequestPhonePermission,
         onOpenBatterySettings = onOpenBatterySettings,
+        onOpenNotificationListenerSettings = onOpenNotificationListenerSettings,
     )
 }
 
@@ -401,6 +405,7 @@ private fun SettingsDetailScreen(
     smsGranted: Boolean,
     phoneGranted: Boolean,
     batteryExempt: Boolean,
+    notificationAccessGranted: Boolean,
     onProviderChange: (MailProvider) -> Unit,
     onSenderChange: (String) -> Unit,
     onPasswordChange: (String) -> Unit,
@@ -426,6 +431,7 @@ private fun SettingsDetailScreen(
     onRequestSmsPermission: () -> Unit,
     onRequestPhonePermission: () -> Unit,
     onOpenBatterySettings: () -> Unit,
+    onOpenNotificationListenerSettings: () -> Unit,
 ) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
@@ -481,6 +487,7 @@ private fun SettingsDetailScreen(
                         smsGranted = smsGranted,
                         phoneGranted = phoneGranted,
                         batteryExempt = batteryExempt,
+                        notificationAccessGranted = notificationAccessGranted,
                         onNotificationFallbackChange = onNotificationFallbackChange,
                         onLowBatteryChange = onLowBatteryChange,
                         onLowBatteryPercentChange = onLowBatteryPercentChange,
@@ -489,6 +496,7 @@ private fun SettingsDetailScreen(
                         onRequestSmsPermission = onRequestSmsPermission,
                         onRequestPhonePermission = onRequestPhonePermission,
                         onOpenBatterySettings = onOpenBatterySettings,
+                        onOpenNotificationListenerSettings = onOpenNotificationListenerSettings,
                     )
                 }
 
@@ -566,6 +574,7 @@ private fun NotificationsSection(
     smsGranted: Boolean,
     phoneGranted: Boolean,
     batteryExempt: Boolean,
+    notificationAccessGranted: Boolean,
     onNotificationFallbackChange: (Boolean) -> Unit,
     onLowBatteryChange: (Boolean) -> Unit,
     onLowBatteryPercentChange: (Int) -> Unit,
@@ -574,6 +583,7 @@ private fun NotificationsSection(
     onRequestSmsPermission: () -> Unit,
     onRequestPhonePermission: () -> Unit,
     onOpenBatterySettings: () -> Unit,
+    onOpenNotificationListenerSettings: () -> Unit,
 ) {
     SectionHeading(
         text = stringResource(R.string.fallback_title),
@@ -586,6 +596,18 @@ private fun NotificationsSection(
         checked = uiState.notificationFallback,
         onCheckedChange = onNotificationFallbackChange,
     )
+    AnimatedVisibility(
+        visible = uiState.notificationFallback,
+        enter = fadeIn() + expandVertically(),
+        exit = fadeOut() + shrinkVertically(),
+    ) {
+        StatusRow(
+            label = stringResource(R.string.fallback_permission_label),
+            ok = notificationAccessGranted,
+            actionLabel = stringResource(R.string.status_open_settings),
+            onAction = onOpenNotificationListenerSettings,
+        )
+    }
     ThinDivider(modifier = Modifier.padding(vertical = 14.dp))
 
     SectionHeading(

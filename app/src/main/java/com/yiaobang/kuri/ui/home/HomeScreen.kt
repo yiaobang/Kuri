@@ -68,6 +68,7 @@ fun HomeRoute(
     onRequestSmsPermission: () -> Unit = {},
     onRequestPhonePermission: () -> Unit = {},
     onOpenBatterySettings: () -> Unit = {},
+    onOpenNotificationListenerSettings: () -> Unit = {},
     onOpenMailService: () -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -84,6 +85,7 @@ fun HomeRoute(
         onRequestSmsPermission = onRequestSmsPermission,
         onRequestPhonePermission = onRequestPhonePermission,
         onOpenBatterySettings = onOpenBatterySettings,
+        onOpenNotificationListenerSettings = onOpenNotificationListenerSettings,
         onOpenMailService = onOpenMailService,
     )
 }
@@ -98,6 +100,7 @@ fun HomeScreen(
     onRequestSmsPermission: () -> Unit = {},
     onRequestPhonePermission: () -> Unit = {},
     onOpenBatterySettings: () -> Unit = {},
+    onOpenNotificationListenerSettings: () -> Unit = {},
     onOpenMailService: () -> Unit = {},
 ) {
     Box(
@@ -125,6 +128,7 @@ fun HomeScreen(
                     onRequestSmsPermission = onRequestSmsPermission,
                     onRequestPhonePermission = onRequestPhonePermission,
                     onOpenBatterySettings = onOpenBatterySettings,
+                    onOpenNotificationListenerSettings = onOpenNotificationListenerSettings,
                     onOpenMailService = onOpenMailService,
                 )
             }
@@ -311,6 +315,7 @@ private fun EnvironmentCheckSection(
     onRequestSmsPermission: () -> Unit,
     onRequestPhonePermission: () -> Unit,
     onOpenBatterySettings: () -> Unit,
+    onOpenNotificationListenerSettings: () -> Unit,
     onOpenMailService: () -> Unit,
 ) {
     // Always starts folded — even when something is missing. The summary line
@@ -339,6 +344,15 @@ private fun EnvironmentCheckSection(
                     onAction = onRequestSmsPermission,
                 )
                 HairlineDivider()
+                if (uiState.notificationFallback) {
+                    CheckRow(
+                        label = stringResource(R.string.fallback_permission_label),
+                        ok = uiState.notificationAccessGranted,
+                        actionLabel = stringResource(R.string.status_open_settings),
+                        onAction = onOpenNotificationListenerSettings,
+                    )
+                    HairlineDivider()
+                }
                 CheckRow(
                     label = stringResource(R.string.status_phone_permission),
                     ok = uiState.phoneGranted,
@@ -346,6 +360,15 @@ private fun EnvironmentCheckSection(
                     onAction = onRequestPhonePermission,
                 )
                 HairlineDivider()
+                if (uiState.notificationFallback) {
+                    CheckRow(
+                        label = stringResource(R.string.fallback_permission_label),
+                        ok = uiState.notificationAccessGranted,
+                        actionLabel = stringResource(R.string.status_open_settings),
+                        onAction = onOpenNotificationListenerSettings,
+                    )
+                    HairlineDivider()
+                }
                 CheckRow(
                     label = stringResource(R.string.status_battery_short),
                     ok = uiState.batteryExempt,
@@ -353,6 +376,15 @@ private fun EnvironmentCheckSection(
                     onAction = onOpenBatterySettings,
                 )
                 HairlineDivider()
+                if (uiState.notificationFallback) {
+                    CheckRow(
+                        label = stringResource(R.string.fallback_permission_label),
+                        ok = uiState.notificationAccessGranted,
+                        actionLabel = stringResource(R.string.status_open_settings),
+                        onAction = onOpenNotificationListenerSettings,
+                    )
+                    HairlineDivider()
+                }
                 CheckRow(
                     label = stringResource(R.string.status_mail_short),
                     ok = uiState.configComplete,
@@ -375,6 +407,9 @@ private fun pendingLabels(uiState: HomeUiState): List<String> {
     if (!uiState.smsGranted) labels += stringResource(R.string.home_env_pending_sms)
     if (!uiState.phoneGranted) labels += stringResource(R.string.home_env_pending_phone)
     if (!uiState.batteryExempt) labels += stringResource(R.string.home_env_pending_battery)
+    if (uiState.notificationFallback && !uiState.notificationAccessGranted) {
+        labels += stringResource(R.string.home_env_pending_notification)
+    }
     if (!uiState.configComplete) labels += stringResource(R.string.home_env_pending_mail)
     return labels
 }

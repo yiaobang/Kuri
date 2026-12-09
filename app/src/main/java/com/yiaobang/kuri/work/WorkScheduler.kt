@@ -34,7 +34,7 @@ class WorkScheduler(context: Context) {
 
     fun enqueueLowBattery() {
         workManager.enqueueUniqueWork(
-            "low_battery_alert",
+            WORK_LOW_BATTERY,
             ExistingWorkPolicy.KEEP,
             buildRequest(
                 Data.Builder()
@@ -43,6 +43,10 @@ class WorkScheduler(context: Context) {
                     .build()
             ),
         )
+    }
+
+    fun cancelLowBattery() {
+        workManager.cancelUniqueWork(WORK_LOW_BATTERY)
     }
 
     /**
@@ -82,6 +86,7 @@ class WorkScheduler(context: Context) {
         const val KIND_BATTERY = "battery"
         private const val TAG_KURI = "kuri_delivery"
         private const val BACKOFF_SECONDS = 30L
+        private const val WORK_LOW_BATTERY = "low_battery_alert"
         private const val PERIODIC_BATTERY_CHECK = "kuri_battery_check"
     }
 }

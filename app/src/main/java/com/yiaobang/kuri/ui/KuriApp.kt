@@ -53,6 +53,7 @@ fun KuriApp(
     onRequestSmsPermission: () -> Unit = {},
     onRequestPhonePermission: () -> Unit = {},
     onOpenBatterySettings: () -> Unit = {},
+    onOpenNotificationListenerSettings: () -> Unit = {},
 ) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     // 0 = settings home; 1..N = the matching SettingsSection page.
@@ -106,6 +107,7 @@ fun KuriApp(
                     onRequestSmsPermission = onRequestSmsPermission,
                     onRequestPhonePermission = onRequestPhonePermission,
                     onOpenBatterySettings = onOpenBatterySettings,
+                    onOpenNotificationListenerSettings = onOpenNotificationListenerSettings,
                 )
             }
         } else {
@@ -124,6 +126,7 @@ fun KuriApp(
                 onRequestSmsPermission = onRequestSmsPermission,
                 onRequestPhonePermission = onRequestPhonePermission,
                 onOpenBatterySettings = onOpenBatterySettings,
+                onOpenNotificationListenerSettings = onOpenNotificationListenerSettings,
             )
         }
     }
@@ -176,6 +179,7 @@ private fun KuriContent(
     onRequestSmsPermission: () -> Unit = {},
     onRequestPhonePermission: () -> Unit = {},
     onOpenBatterySettings: () -> Unit = {},
+    onOpenNotificationListenerSettings: () -> Unit = {},
 ) {
     // Read-only observation for the permission rows; ViewModel state is untouched.
     val homeUiState by homeViewModel.uiState.collectAsStateWithLifecycle()
@@ -266,6 +270,7 @@ private fun KuriContent(
                 onRequestSmsPermission = onRequestSmsPermission,
                 onRequestPhonePermission = onRequestPhonePermission,
                 onOpenBatterySettings = onOpenBatterySettings,
+                onOpenNotificationListenerSettings = onOpenNotificationListenerSettings,
                 onOpenMailService = {
                     // Environment check needs the dedicated mail subpage, and
                     // back must return here rather than to the settings home.
@@ -281,10 +286,12 @@ private fun KuriContent(
                 smsGranted = homeUiState.smsGranted,
                 phoneGranted = homeUiState.phoneGranted,
                 batteryExempt = homeUiState.batteryExempt,
+                notificationAccessGranted = homeUiState.notificationAccessGranted,
                 onOpenSection = onOpenSettingsSection,
                 onRequestSmsPermission = onRequestSmsPermission,
                 onRequestPhonePermission = onRequestPhonePermission,
                 onOpenBatterySettings = onOpenBatterySettings,
+                onOpenNotificationListenerSettings = onOpenNotificationListenerSettings,
             )
         }
     }

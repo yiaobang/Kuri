@@ -8,6 +8,8 @@ import com.yiaobang.kuri.AppContainer
 import com.yiaobang.kuri.data.ForwardStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import javax.mail.AuthenticationFailedException
+import javax.mail.internet.AddressException
 
 /** Performs the real SMTP call off the main thread; failures are retried with backoff. */
 class ForwardWorker(
@@ -64,10 +66,12 @@ class ForwardWorker(
             Result.success()
         } catch (e: Exception) {
             val message = e.message?.take(300) ?: e.javaClass.simpleName
-            if (logId.isNotBlank()) {
+            val permanent = isPermanentError(e)
+            val exhausted = runAttemptCount >= MAX_ATTEMPTS
+            if ((permanent || exhausted) && logId.isNotBlank()) {
                 AppContainer.logStore.update(logId, ForwardStatus.FAILED, message)
             }
-            if (runAttemptCount >= MAX_ATTEMPTS) Result.failure() else Result.retry()
+            if (permanent || exhausted) Result.failure() else Result.retry()
         } finally {
             // Strict timeout already guards acquisition; release immediately in
             // every path so the CPU is never held longer than the send itself.
@@ -75,10 +79,17 @@ class ForwardWorker(
         }
     }
 
+    private fun isPermanentError(error: Throwable): Boolean = when (error) {
+        is AuthenticationFailedException,
+        is AddressException,
+        is IllegalStateException -> true
+        else -> false
+    }
+
     private companion object {
         const val MAX_ATTEMPTS = 12
 
-        /** Hard ceiling for the send-phase wake lock; fails safe via auto-release. */
-        const val WAKELOCK_TIMEOUT_MS = 15_000L
+        /** Hard ceiling for the send-phase wake lock; exceeds SmtpSender timeouts. */
+        const val WAKELOCK_TIMEOUT_MS = 75_000L
     }
 }

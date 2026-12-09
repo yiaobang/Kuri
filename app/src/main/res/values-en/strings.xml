@@ -97,6 +97,8 @@
     <string name="fallback_title">Notification fallback</string>
     <string name="fallback_switch">Notification listener fallback</string>
     <string name="fallback_subtitle">Catch RCS or rich messages from system SMS apps; duplicates are suppressed</string>
+    <string name="fallback_permission_label">Notification access</string>
+    <string name="home_env_pending_notification">Notification access</string>
     <string name="battery_title">Low battery alert</string>
     <string name="battery_switch">Email me below %1$d%% battery</string>
     <string name="battery_subtitle">At most one alert every 12 hours on the spare phone</string>

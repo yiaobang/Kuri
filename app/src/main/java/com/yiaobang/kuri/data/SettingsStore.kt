@@ -7,6 +7,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import org.json.JSONArray
 import org.json.JSONObject
+import java.security.KeyStore
 
 /**
  * Keystore-backed preferences. Credentials never leave this store in plain text
@@ -19,29 +20,36 @@ class SettingsStore(context: Context) {
 
     @Suppress("DEPRECATION")
     private fun openEncryptedPrefs(): SharedPreferences {
-        val masterKey = MasterKey.Builder(appContext)
-            .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-            .build()
         return try {
-            EncryptedSharedPreferences.create(
-                appContext,
-                FILE_NAME,
-                masterKey,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-            )
-        } catch (e: Exception) {
-            // A lost keystore makes the file unreadable; start fresh rather than crash.
+            createEncryptedPrefs(buildMasterKey())
+        } catch (_: Exception) {
+            // A lost or corrupted keystore entry makes the file unreadable; reset
+            // both the preference file and the master key rather than crash.
             appContext.deleteSharedPreferences(FILE_NAME)
-            EncryptedSharedPreferences.create(
-                appContext,
-                FILE_NAME,
-                masterKey,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-            )
+            runCatching {
+                val keyStore = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
+                if (keyStore.containsAlias(MasterKey.DEFAULT_MASTER_KEY_ALIAS)) {
+                    keyStore.deleteEntry(MasterKey.DEFAULT_MASTER_KEY_ALIAS)
+                }
+            }
+            createEncryptedPrefs(buildMasterKey())
         }
     }
+
+    @Suppress("DEPRECATION")
+    private fun buildMasterKey(): MasterKey = MasterKey.Builder(appContext)
+        .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+        .build()
+
+    @Suppress("DEPRECATION")
+    private fun createEncryptedPrefs(masterKey: MasterKey): SharedPreferences =
+        EncryptedSharedPreferences.create(
+            appContext,
+            FILE_NAME,
+            masterKey,
+            EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+            EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
+        )
 
     fun load(): Settings = Settings(
         enabled = prefs.getBoolean(KEY_ENABLED, false),

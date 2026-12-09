@@ -18,10 +18,16 @@ data class HomeUiState(
     val smsGranted: Boolean = false,
     val phoneGranted: Boolean = false,
     val batteryExempt: Boolean = false,
+    val notificationFallback: Boolean = false,
+    val notificationAccessGranted: Boolean = false,
     val configComplete: Boolean = false,
 ) {
     val allReady: Boolean
-        get() = smsGranted && phoneGranted && batteryExempt && configComplete
+        get() = smsGranted &&
+            phoneGranted &&
+            batteryExempt &&
+            (!notificationFallback || notificationAccessGranted) &&
+            configComplete
 }
 
 data class HomeEffect(val text: String)

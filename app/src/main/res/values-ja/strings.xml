@@ -97,6 +97,8 @@
     <string name="fallback_title">通知フォールバック</string>
     <string name="fallback_switch">通知リスナーによる補助</string>
     <string name="fallback_subtitle">標準 SMS アプリの RCS / リッチメッセージを検出し、重複を除外します</string>
+    <string name="fallback_permission_label">通知へのアクセス</string>
+    <string name="home_env_pending_notification">通知アクセス</string>
     <string name="battery_title">低バッテリー通知</string>
     <string name="battery_switch">残量 %1$d%% 以下でメール通知</string>
     <string name="battery_subtitle">予備機から 12 時間ごとに最大 1 回通知します</string>

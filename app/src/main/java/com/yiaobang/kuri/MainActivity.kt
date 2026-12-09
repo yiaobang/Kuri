@@ -4,11 +4,14 @@ import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
 import android.view.View
 import android.view.animation.DecelerateInterpolator
+import androidx.core.content.ContextCompat
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -52,6 +55,10 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.RequestPermission()
     ) { homeViewModel.refresh() }
 
+    private val requestNotificationPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         // Native splash stays up until the async container init publishes ready;
         // no artificial delay and no second in-app intro screen.
@@ -75,6 +82,13 @@ class MainActivity : AppCompatActivity() {
         }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        if (savedInstanceState == null &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
         setContent {
             // Observe the user's appearance preference; applies instantly on change.
             val themeMode by AppContainer.appearanceStore.themeMode
@@ -119,6 +133,13 @@ class MainActivity : AppCompatActivity() {
                                         Uri.parse("package:$packageName"),
                                     )
                                 )
+                            } catch (_: Exception) {
+                                // Device does not offer this settings screen.
+                            }
+                        },
+                        onOpenNotificationListenerSettings = {
+                            try {
+                                startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
                             } catch (_: Exception) {
                                 // Device does not offer this settings screen.
                             }
